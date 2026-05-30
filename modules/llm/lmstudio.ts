@@ -17,7 +17,7 @@ export async function generate(
   const res = await fetch(`${LM_STUDIO_BASE}/v1/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, stream: false }),
+    body: JSON.stringify({ messages, stream: false, max_tokens: 4096 }),
   });
   if (!res.ok) throw new Error(`LM Studio: ${res.status} ${await res.text()}`);
   const json = await res.json();
@@ -36,7 +36,7 @@ export function generateStream(
         const res = await fetch(`${LM_STUDIO_BASE}/v1/chat/completions`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages, stream: true }),
+          body: JSON.stringify({ messages, stream: true, max_tokens: 4096 }),
         });
         if (!res.ok) throw new Error(`LM Studio: ${res.status} ${await res.text()}`);
         if (!res.body) throw new Error("LM Studio: no response body");
