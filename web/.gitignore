@@ -41,3 +41,8 @@ yarn-error.log*
 next-env.d.ts
 
 doc_exports/
+
+# visual QA output — regenerable via `node scripts/capture.mjs`
+/design-ref/psynapse/
+/design-ref/diff/
+/test-results/

@@ -11,15 +11,15 @@ import { cn } from "@/lib/utils";
 
 const SENTENCES = [
   {
-    text: "Grounded generation is the biggest driver of trust — a 38% drop in hallucination, with citation coverage at 94%.",
+    text: "The answer is written from the passages below, and every sentence keeps a link back to the one it came from.",
     marker: 1,
   },
   {
-    text: "Gartner projects enterprise adoption to reach 60% by 2027, with auditability as the leading buying criterion.",
+    text: "Open a citation to read the surrounding text in place, rather than switching to the source and hunting for it.",
     marker: 2,
   },
   {
-    text: "The keynote makes it explicit: trust is a property of the whole pipeline, not a bolt-on.",
+    text: "Citations are shown per sentence, so a claim with no supporting passage is visible as a gap.",
     marker: 3,
   },
 ];
@@ -113,7 +113,7 @@ export function CitationsDemo() {
   }, [measure]);
 
   return (
-    <section className="relative overflow-hidden">
+    <section id="citations" data-section="citations" data-ready="true" className="relative overflow-hidden">
       <ColorField tone="blue" />
       <SectionShell
         label="Verifiable answers"
@@ -131,25 +131,7 @@ export function CitationsDemo() {
               <span className="size-1.5 rounded-full bg-info" />
               {revealed}/{SENTENCES.length} sentences traced
             </div>
-            <button
-              onClick={() => setMapping((m) => !m)}
-              className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-surface-raised/60 px-4 py-2 text-[13px] text-fg-secondary transition-colors hover:text-foreground"
-            >
-              <span
-                className={cn(
-                  "relative h-4 w-7 rounded-full transition-colors",
-                  mapping ? "bg-info" : "bg-white/15"
-                )}
-              >
-                <span
-                  className={cn(
-                    "absolute top-0.5 size-3 rounded-full bg-white transition-transform",
-                    mapping ? "translate-x-3.5" : "translate-x-0.5"
-                  )}
-                />
-              </span>
-              Map answer to passages
-            </button>
+            
           </div>
 
           <div className="relative grid gap-6 lg:grid-cols-2 lg:gap-20">

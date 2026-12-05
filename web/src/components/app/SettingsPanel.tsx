@@ -133,7 +133,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
               step={50}
               value={form.chunkSize}
               onChange={(e) => set("chunkSize", Number(e.target.value))}
-              className="w-full accent-[var(--coral)]"
+              className="w-full accent-[var(--foreground)]"
             />
           </Field>
           <Field label={`Overlap · ${form.chunkOverlap}`}>
@@ -144,7 +144,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
               step={10}
               value={form.chunkOverlap}
               onChange={(e) => set("chunkOverlap", Number(e.target.value))}
-              className="w-full accent-[var(--coral)]"
+              className="w-full accent-[var(--foreground)]"
             />
           </Field>
         </div>

@@ -153,20 +153,20 @@ export const mockChunks: Chunk[] = [
     sourceId: "s-1",
     ref: "p.14 · c#2",
     page: 14,
-    text: "Retrieval-augmented generation reduced hallucination rates by 38% year over year, with citation coverage reaching 94% on internal evaluations. Customers cited verifiability as the primary reason for adoption.",
+    text: "Every answer is assembled from the passages retrieved for the question, and each sentence keeps the reference of the chunk it was drawn from.",
   },
   {
     id: "c-2",
     sourceId: "s-1",
     ref: "p.42 · c#1",
     page: 42,
-    text: "Gross margin expanded to 71%, driven by inference cost optimization and a shift toward smaller, task-specific models for routine query paths.",
+    text: "A citation opens the surrounding text in place, so the passage can be read and checked without leaving the answer.",
   },
   {
     id: "c-3",
     sourceId: "s-2",
     ref: "§2.1 · c#4",
-    text: "By 2027, Gartner expects 60% of enterprise knowledge workflows to include grounded, citation-backed generation, up from 12% today. Trust and auditability lead the buying criteria.",
+    text: "Sources are chunked and indexed per notebook, and any source can be toggled in or out of the retrieval context.",
   },
   {
     id: "c-4",
@@ -179,7 +179,7 @@ export const mockChunks: Chunk[] = [
     sourceId: "s-6",
     ref: "p.7 · c#3",
     page: 7,
-    text: "Self-hosted deployments appeal to regulated buyers. Pricing around infrastructure, not seats, removes adoption friction and aligns cost with value.",
+    text: "A self-hosted deployment runs the API, the web app and the database from one compose file, with model keys supplied by the operator.",
   },
   {
     id: "c-6",
@@ -215,7 +215,7 @@ export const mockAnswer: AnswerFixture = {
     { label: "Drafting answer", badge: "" },
   ],
   content:
-    "Grounded generation is the single biggest driver of trust in these deployments. The annual report attributes a 38% drop in hallucination to retrieval, and notes that citation coverage hit 94% on internal evals [1]. Gartner projects enterprise adoption of citation-backed generation to jump from 12% to 60% by 2027, with auditability as the leading buying criterion [2].\n\nThe keynote makes the design point explicit: trust is a property of the whole pipeline — data, retrieval, answer and verification — not a bolt-on [3]. Self-hosted, infrastructure-priced deployments then remove the adoption friction for regulated buyers [4].",
+    "Answers are composed from the passages retrieved for the question, and each sentence keeps a reference back to the chunk it came from [1]. A citation opens the surrounding text in place, so the passage can be read and checked without leaving the answer [1].\n\nSources are chunked and indexed per notebook, and any source can be toggled in or out of the retrieval context [2]. Because the pipeline runs from one compose file with operator-supplied model keys, the whole path from document to answer stays on your own infrastructure [4].",
   citations: [
     cite(1, "c-1", "s-1", 14),
     cite(2, "c-3", "s-2"),

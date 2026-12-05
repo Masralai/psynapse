@@ -2,13 +2,19 @@
  * JS mirror of the design tokens that the WebGL shader and cursor-glow math
  * need. CSS custom properties are not readable inside shader uniforms, so the
  * raw values live here too. Keep in sync with globals.css.
+ *
+ * Surfaces follow the DESIGN.md ramp (canvas #040506 -> ink #07080a ->
+ * recessed #111214); text tokens are #ffffff / #9c9c9d / #6a6b6c.
  */
 
 export const palette = {
-  background: "#07080A",
-  surfaceRaised: "#0D0E11",
-  card: "#111216",
-  foreground: "#F4F4F5",
+  background: "#040506",
+  surfaceRaised: "#07080A",
+  card: "#111214",
+  foreground: "#FFFFFF",
+  secondary: "#9C9C9D",
+  tertiary: "#6A6B6C",
+  hairline: "#363739",
   coral: "#FF6363",
   coralDeep: "#FF8080",
   ok: "#59D499",

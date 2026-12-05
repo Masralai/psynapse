@@ -36,12 +36,12 @@ export function ScrollReveal() {
   }, [reduced]);
 
   return (
-    <section className="relative overflow-hidden py-32">
+    <section data-section="what-else" data-ready="true" className="relative overflow-hidden py-32">
       <ColorField tone="violet" intensity={0.5} still />
       <div ref={ref} className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <ScrollScrub
           text="It can summarise. Compare. Quiz. Outline. Generate audio. And much, much more."
-          className="text-balance text-3xl font-medium leading-tight tracking-tight text-foreground sm:text-4xl md:text-5xl md:leading-[1.12]"
+          className="text-balance text-[27px] font-normal leading-[1.25] tracking-[0.004em] text-foreground"
         />
 
         {/* notes panel that ticks as the statement brightens */}

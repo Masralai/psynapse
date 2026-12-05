@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, ArrowRight, ChevronDown } from "lucide-react";
-import { HeroShader } from "./HeroShader";
+import { Github, ArrowRight } from "lucide-react";
 import { Particles } from "@/components/atmosphere/Particles";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { duration, ease } from "@/lib/motion";
@@ -13,136 +12,97 @@ interface HeroProps {
   mockup: React.ReactNode;
 }
 
+/**
+ * Hero, matched to the Raycast reference (page 1):
+ * full-bleed ribbons behind a small centred stack — headline (~31px measured),
+ * one-line subhead, white CTA, two mono microcopy lines, announcement pill.
+ */
 export function Hero({ mockup }: HeroProps) {
   return (
-    <section className="relative overflow-hidden pb-24 pt-36">
-      <HeroShader />
+    <section
+      data-section="hero"
+      data-ready="true"
+      className="relative overflow-hidden pb-10 pt-44"
+    >
+      
       <Particles count={70} className="-z-[4]" />
 
-      <div className="relative mx-auto max-w-4xl px-6 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: duration.base, ease: ease.out }}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-raised/50 px-3 py-1 font-mono text-[11px] text-fg-secondary backdrop-blur"
-        >
-          <span className="size-1.5 rounded-full bg-[var(--ok)]" />
-          Open source · Self-hostable
-        </motion.div>
-
-        <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl md:text-7xl">
-          <Line delay={0.1}>Your sources.</Line>
-          <Line delay={0.22}>Your answers.</Line>
-          <Line delay={0.34} className="relative inline-block text-coral">
-            <span className="bg-gradient-to-b from-white via-coral to-coral bg-clip-text text-transparent">
-              Cited.
-            </span>
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 text-coral opacity-60 blur-2xl motion-safe:animate-[glowPulse_3.6s_ease-in-out_infinite]"
-            >
-              Cited.
-            </span>
-          </Line>
-        </h1>
-
-        <motion.p
+      <div className="relative mx-auto max-w-2xl px-6 text-center">
+        <motion.h1
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: duration.base, ease: ease.out, delay: 0.5 }}
-          className="mx-auto mt-6 max-w-xl text-pretty text-base text-fg-secondary sm:text-lg"
+          transition={{ duration: duration.slow, ease: ease.out }}
+          className="text-balance text-[31px] font-semibold leading-[1.15] tracking-[0.004em] sm:text-[31px]"
         >
-          Upload PDFs, docs, links and audio. Ask anything. Get answers you can
-          verify — down to the passage.
+          Your sources. Your answers.
+          <br />
+          <span className="text-foreground">Cited.</span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: duration.base, ease: ease.out, delay: 0.15 }}
+          className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-fg-secondary"
+        >
+          Upload PDFs, docs, links and audio. Ask anything, and get answers you
+          can check against the source.
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: duration.base, ease: ease.out, delay: 0.62 }}
-          className="mt-8 flex flex-wrap items-center justify-center gap-3"
+          transition={{ duration: duration.base, ease: ease.out, delay: 0.25 }}
+          className="mt-6 flex flex-col items-center gap-3"
         >
           <MagneticButton>
             <Link
               href="/notebooks"
-              className="group sheen relative inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-[0_0_30px_rgba(255,255,255,0.12)] transition-opacity hover:opacity-95"
-            >
-              Get started
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-          </MagneticButton>
-          <MagneticButton>
-            <Link
-              href="https://github.com/masralai/psynapse"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-surface-raised/50 px-5 py-2.5 text-sm font-medium text-fg-secondary backdrop-blur transition-colors hover:bg-white/5 hover:text-foreground"
+              className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-mist px-4 text-[13px] font-medium text-iron shadow-[0_7px_3px_rgba(0,0,0,0.03),0_4px_4px_rgba(0,0,0,0.25)] transition-colors hover:bg-white"
             >
               <Github className="size-4" />
-              View on GitHub
+              Get started
             </Link>
           </MagneticButton>
+
+          <div className="space-y-0.5 font-mono text-[10px] leading-relaxed text-fg-tertiary">
+            <p>Open source · MIT · self-hosted</p>
+            <p>Run with docker compose</p>
+          </div>
+
+          <a
+            href="https://github.com/masralai/psynapse"
+            target="_blank"
+            rel="noreferrer"
+            className="group mt-1 inline-flex items-center gap-1.5 rounded-full border border-coral/40 bg-coral/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-coral transition-colors hover:border-coral/70"
+          >
+            Star PSYNAPSE on GitHub
+            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+          </a>
         </motion.div>
       </div>
 
-      {/* product mockup pulled up, overlapping the lower ribbons */}
-      <div className="relative mx-auto -mt-2 max-w-5xl px-6 sm:-mt-8">
+      {/* product window emerging from the lower ribbons */}
+      <div className="relative mx-auto mt-16 max-w-5xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 70, filter: "blur(14px)" }}
+          initial={{ opacity: 0, y: 50, filter: "blur(12px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ duration: duration.slow, ease: ease.out, delay: 0.7 }}
+          transition={{ duration: duration.cinematic, ease: ease.out, delay: 0.4 }}
           className="relative"
         >
-          {/* floor glow beneath the mockup */}
-          <div
-            aria-hidden
-            className="absolute -inset-x-10 -bottom-10 top-1/3 -z-10 rounded-[40px] bg-coral/20 blur-[80px]"
-          />
           {mockup}
-          {/* faint reflection */}
-          <div
-            aria-hidden
-            className="mx-auto mt-1 h-16 w-[86%] rounded-[50%] bg-coral/10 blur-2xl"
-          />
         </motion.div>
       </div>
 
-      {/* scroll cue */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 0.8 }}
-        className="relative mt-14 flex justify-center"
-      >
-        <span className="flex flex-col items-center gap-1"><ChevronDown className="size-4 text-fg-tertiary motion-safe:animate-[scrollCue_2.2s_ease-in-out_infinite]" />
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-fg-tertiary">
-            Scroll
-          </span>
-        </span>
-      </motion.div>
+      {/* two-tone heading that closes the hero (reference page 1 bottom) */}
+      <div className="relative mx-auto mt-20 max-w-xl px-6 text-center">
+        <h2 className={cn("text-[27px] font-normal leading-[1.15]")}>
+          Ask across everything you own.
+        </h2>
+        <p className="mt-1 text-[13px] text-fg-tertiary">
+          One workspace, every source type.
+        </p>
+      </div>
     </section>
-  );
-}
-
-function Line({
-  children,
-  delay,
-  className,
-}: {
-  children: React.ReactNode;
-  delay: number;
-  className?: string;
-}) {
-  return (
-    <span className="block overflow-hidden">
-      <motion.span
-        initial={{ y: "110%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: duration.slow, ease: ease.out, delay }}
-        className={cn("block", className)}
-      >
-        {children}
-      </motion.span>
-    </span>
   );
 }

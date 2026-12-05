@@ -67,6 +67,17 @@
   --color-violet: var(--type-audio);
   --color-illus: var(--illus);
 
+  /* DESIGN.md neutral scale — the action fill lives here */
+  --color-void: #040506;
+  --color-ink: #07080a;
+  --color-obsidian: #111214;
+  --color-graphite: #1b1c1e;
+  --color-smoke: #6a6b6c;
+  --color-ash: #9c9c9d;
+  --color-mist: #e6e6e6;
+  --color-iron: #454647;
+  --color-slate: #2f3031;
+
   /* source-type hues (dots, ticks, glow tints) */
   --color-type-pdf: var(--type-pdf);
   --color-type-web: var(--type-web);
@@ -74,42 +85,65 @@
   --color-type-audio: var(--type-audio);
   --color-type-note: var(--type-note);
 
-  /* shape — pill nav, 12px cards, 18px panels */
+  /* shape — DESIGN.md radii: 8 buttons/inputs, 16 cards, 20 large cards */
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-  --radius-card: 12px;
-  --radius-panel: 18px;
+  --radius-card: 16px;
+  --radius-panel: 20px;
 
-  /* depth — glows, not drop shadows */
-  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 48px rgba(0, 0, 0, 0.6);
+  /* depth — DESIGN.md: elevation is the inset "keyboard key" stack, never an
+     outer drop shadow. --shadow-subtle-3 is the canonical key treatment. */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.1) inset,
+    0 4px 40px 8px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(0, 0, 0, 0.8);
   --shadow-glow-coral: 0 0 24px rgba(255, 99, 99, 0.28);
   --shadow-glow-blue: 0 0 28px rgba(77, 141, 255, 0.24);
+
+  /* --------------------------------------------------------------
+     type ramp — UI/body roles from DESIGN.md tokens; display roles
+     measured from the reference capture (cap-height / 0.727).
+     Reported sizes are what the raster actually renders at 1440px,
+     which is the authority ui.md designates for visual diffs.
+     -------------------------------------------------------------- */
+  --text-eyebrow: 10px;
+  --text-mono: 10px;
+  --text-body: 13px;
+  --text-body-lg: 16px;
+  --text-subheading: 20px;
+  --text-heading-sm: 24px;
+  --text-heading: 27px; /* measured: section headings ~27.4px */
+  --text-heading-lg: 31px; /* measured: hero headline ~30.8px */
+  --text-display: 48px; /* measured: dev headline ~48px, weight 300 */
 }
 
 :root {
   /* --------------------------------------------------------------
-     surfaces
+     surfaces — DESIGN.md ramp: canvas #040506 -> ink #07080a ->
+     recessed #111214 -> badge #1b1c1e
      -------------------------------------------------------------- */
-  --background: #07080a;
-  --surface-raised: #0d0e11;
-  --card: #111216;
-  --card-foreground: #f4f4f5;
-  --popover: #101115;
-  --popover-foreground: #f4f4f5;
+  --background: #040506;
+  --surface-raised: #07080a;
+  --card: #111214;
+  --card-foreground: #ffffff;
+  --popover: #111214;
+  --popover-foreground: #ffffff;
 
   /* text */
-  --foreground: #f4f4f5;
-  --fg-secondary: rgba(255, 255, 255, 0.55);
-  --fg-tertiary: rgba(255, 255, 255, 0.35);
+  --foreground: #ffffff;
+  --fg-secondary: #9c9c9d;
+  --fg-tertiary: #6a6b6c;
 
-  /* hairlines */
-  --hairline: rgba(255, 255, 255, 0.07);
-  --hairline-strong: rgba(255, 255, 255, 0.14);
-  --border: rgba(255, 255, 255, 0.07);
+  /* hairlines — DESIGN.md borders are #363739, not a white alpha */
+  --hairline: #363739;
+  --hairline-strong: #4a4b4d;
+  --border: #363739;
   --input: rgba(255, 255, 255, 0.1);
 
   /* the one hot accent — brand moment + active citation + focus ring */
@@ -131,19 +165,20 @@
   --type-note: #59d499;
 
   /* --------------------------------------------------------------
-     shadcn slot remap — primitives inherit the theme
+     shadcn slot remap — primitives inherit the theme.
+     Primary action is Mist fill / Iron text (DESIGN.md: no chromatic CTA).
      -------------------------------------------------------------- */
-  --primary: #f4f4f5;
+  --primary: #e6e6e6;
   --primary-hover: #ffffff;
-  --primary-foreground: #07080a;
-  --secondary: #1a1c21;
-  --secondary-foreground: #f4f4f5;
-  --muted: #141519;
-  --muted-foreground: rgba(255, 255, 255, 0.55);
+  --primary-foreground: #454647;
+  --secondary: #1b1c1e;
+  --secondary-foreground: #ffffff;
+  --muted: #111214;
+  --muted-foreground: #9c9c9d;
   --accent: rgba(255, 255, 255, 0.06);
-  --accent-foreground: #f4f4f5;
+  --accent-foreground: #ffffff;
   --destructive: #ff5c5c;
-  --destructive-foreground: #07080a;
+  --destructive-foreground: #040506;
   --ring: #ff6363;
 
   /* motion (mirrored in lib/motion.ts — keep in sync) */
@@ -172,7 +207,7 @@
     @apply bg-background text-foreground font-sans;
     background-image: radial-gradient(
         1200px 600px at 50% -10%,
-        rgba(255, 99, 99, 0.05),
+        rgba(255, 99, 99, 0.04),
         transparent 60%
       );
     background-attachment: fixed;
@@ -183,11 +218,16 @@
     color: #fff;
   }
 
+  /* DESIGN.md uses slightly positive tracking at display sizes (+0.004em at
+     56px) rather than the usual negative tracking. */
   h1,
-  h2,
-  h3 {
+  h2 {
     text-wrap: balance;
-    letter-spacing: -0.02em;
+    letter-spacing: 0.004em;
+  }
+  h3,
+  h4 {
+    text-wrap: balance;
   }
 
   /* focus ring — coral, the sanctioned accent for focus */

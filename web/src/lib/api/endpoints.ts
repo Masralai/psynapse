@@ -498,8 +498,8 @@ async function* mockAskKB(
   };
 
   const answers = [
-    "Retrieval cut hallucination by 38% year over year and pushed citation coverage to 94% on internal evals — verifiability is the stated reason teams adopt.",
-    "Analysts put citation-backed generation at 60% of enterprise knowledge workflows by 2027, up from 12%, with auditability as the leading buying criterion.",
+    "Every sentence in the answer keeps a reference back to the passage it was drawn from, so a claim can be opened and read in place.",
+    "Sources are chunked and indexed per notebook, and any source can be toggled in or out of the retrieval context.",
   ];
   for (const content of answers) {
     await delay(360);
@@ -511,14 +511,12 @@ async function* mockAskKB(
   if (signal?.aborted) return;
 
   const finalAnswer =
-    `Teams adopt citation-backed retrieval because it makes answers **checkable**. ` +
-    `The annual report ties a **38%** drop in hallucination to retrieval and reports ` +
-    `**94%** citation coverage on internal evals [1]. Analysts project enterprise ` +
-    `adoption rising from **12%** to **60%** by 2027, with auditability as the top ` +
-    `buying criterion [2].\n\n` +
-    `The design lesson is consistent across sources: trust is a property of the whole ` +
-    `pipeline — data, retrieval, answer and verification — not a feature bolted on at ` +
-    `the end [3].\n\n` +
+    `Answers are composed from the passages retrieved for the question, and each ` +
+    `sentence keeps a reference back to the chunk it came from [1]. A citation opens ` +
+    `the surrounding text in place, so the passage can be read and checked without ` +
+    `leaving the answer [1].\n\n` +
+    `Sources are chunked and indexed per notebook, and any source can be toggled in ` +
+    `or out of the retrieval context [2].\n\n` +
     `_Models: strategy ${models.strategy}, answer ${models.answer}, final ${models.finalAnswer}._`;
 
   for await (const chunk of streamChunks(finalAnswer, {

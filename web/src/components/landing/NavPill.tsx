@@ -9,10 +9,15 @@ const LINKS = [
   { label: "Docs", href: "#docs" },
   { label: "Features", href: "#features" },
   { label: "Self-host", href: "#self-host" },
+  { label: "GitHub", href: "https://github.com/masralai/psynapse" },
 ];
 
 /**
- * Floating, translucent nav pill. Condenses + gains blur/border after the hero.
+ * Floating glass nav pill, matched to the reference (page 1): ~72% of page
+ * width, 56px tall, 20px radius, 1px hairline, sits 18px from the top.
+ *
+ * It never collides with content: the hero reserves top padding and sections
+ * carry `scroll-mt` so anchors land below the pill.
  */
 export function NavPill() {
   const [scrolled, setScrolled] = useState(false);
@@ -25,51 +30,42 @@ export function NavPill() {
   }, []);
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4">
+    <nav className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-[18px]">
       <div
         className={cn(
-          "pointer-events-auto flex items-center gap-1 rounded-full border px-2 py-1.5 transition-all duration-300",
+          "pointer-events-auto flex h-14 w-full max-w-[1036px] items-center gap-1 rounded-[20px] border px-2 transition-colors duration-300",
           scrolled
-            ? "border-hairline-strong bg-background/80 shadow-pop backdrop-blur-xl"
-            : "border-hairline bg-surface-raised/40 backdrop-blur-md"
+            ? "border-hairline bg-void/90 backdrop-blur-xl"
+            : "border-hairline bg-void/80 backdrop-blur-lg"
         )}
       >
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold tracking-tight"
+          className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium text-foreground"
         >
+          <span aria-hidden className="size-2.5 rounded-[2px] bg-coral" />
           PSYNAPSE
         </Link>
 
-        <div className="mx-1 hidden items-center md:flex">
+        <div className="mx-auto hidden items-center md:flex">
           {LINKS.map((l) => (
             <Link
               key={l.label}
               href={l.href}
-              className="rounded-full px-3 py-1.5 text-[13px] text-fg-secondary transition-colors hover:bg-white/5 hover:text-foreground"
+              className="rounded-full px-3 py-1.5 text-[13px] text-ash transition-colors hover:text-foreground"
             >
               {l.label}
             </Link>
           ))}
         </div>
 
-        <div className="ml-1 flex items-center gap-1.5">
-          <a
-            href="https://github.com/masralai/psynapse"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-[13px] font-medium text-background transition-opacity hover:opacity-90"
-          >
-            <Github className="size-3.5" />
-            <span className="hidden sm:inline">GitHub</span>
-          </a>
-          <Link
-            href="/notebooks"
-            className="hidden rounded-full border border-hairline-strong px-3 py-1.5 text-[13px] text-fg-secondary transition-colors hover:bg-white/5 hover:text-foreground sm:inline-flex"
-          >
-            Get started
-          </Link>
-        </div>
+        <Link
+          href="/notebooks"
+          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-mist px-3 text-[13px] font-medium text-iron transition-colors hover:bg-white md:ml-0"
+        >
+          <Github className="size-3.5" />
+          Open app
+        </Link>
       </div>
     </nav>
   );

@@ -14,8 +14,8 @@ import { cn } from "@/lib/utils";
 const QUESTION = "Why do teams adopt citation-backed RAG?";
 
 const STEPS = [
-  { label: "Searching 9 sources", badge: "9" },
-  { label: "Reading 5 passages", badge: "5" },
+  { label: "Searching indexed sources", badge: "3" },
+  { label: "Reading matched passages", badge: "5" },
   { label: "Drafting answer", badge: "" },
 ];
 

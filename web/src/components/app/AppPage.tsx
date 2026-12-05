@@ -44,7 +44,11 @@ export function AppPage({
             </p>
           )}
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
+            {actions}
+          </div>
+        )}
       </header>
 
       <div className="scrollbar-slim min-h-0 flex-1 overflow-y-auto">

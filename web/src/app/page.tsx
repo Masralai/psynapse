@@ -11,6 +11,7 @@ import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { Principles } from "@/components/landing/Principles";
 import { RunItYourWay } from "@/components/landing/RunItYourWay";
 import { ExtensionsGallery } from "@/components/landing/ExtensionsGallery";
+import { DeveloperGrid } from "@/components/landing/DeveloperGrid";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { Grain } from "@/components/atmosphere/Grain";
@@ -33,6 +34,7 @@ export default function LandingPage() {
       <Principles />
       <RunItYourWay />
       <ExtensionsGallery />
+      <DeveloperGrid />
       <FinalCTA />
       <SiteFooter />
     </main>

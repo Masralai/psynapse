@@ -20,8 +20,11 @@ interface SectionShellProps {
 
 /**
  * Standard section composition: mono eyebrow with a leading rule, two-tone
- * headline, one sentence of copy, then a rich centrepiece. Enforces the
- * rhythm rules from section 10.4 of the brief.
+ * headline, one sentence of copy, then a rich centrepiece.
+ *
+ * Type scale is measured from the reference capture, not invented: the
+ * two-tone heading renders at ~27px with the first clause white and the
+ * continuation in --fg-tertiary. Body copy sits at 13-14px.
  */
 export function SectionShell({
   id,
@@ -39,7 +42,7 @@ export function SectionShell({
     <section
       id={id}
       className={cn(
-        "relative px-6 py-24 sm:py-28",
+        "relative scroll-mt-28 px-6 py-24 sm:py-28",
         centered && "text-center",
         className
       )}
@@ -47,7 +50,7 @@ export function SectionShell({
       <div className={cn("mx-auto max-w-6xl", headerClassName)}>
         <div
           className={cn(
-            "mb-5 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fg-tertiary",
+            "mb-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-fg-tertiary",
             centered && "justify-center"
           )}
         >
@@ -56,8 +59,8 @@ export function SectionShell({
         </div>
         <h2
           className={cn(
-            "text-balance text-3xl font-semibold leading-[1.08] tracking-tight sm:text-4xl md:text-5xl",
-            centered ? "mx-auto max-w-3xl" : "max-w-3xl"
+            "text-balance text-[27px] font-normal leading-[1.15] tracking-[0.004em]",
+            centered ? "mx-auto max-w-2xl" : "max-w-2xl"
           )}
         >
           {title}
@@ -66,8 +69,8 @@ export function SectionShell({
         {copy && (
           <p
             className={cn(
-              "mt-4 text-pretty text-[15px] text-fg-secondary sm:text-base",
-              centered ? "mx-auto max-w-xl" : "max-w-xl"
+              "mt-3 text-pretty text-[13px] leading-relaxed text-fg-secondary",
+              centered ? "mx-auto max-w-lg" : "max-w-lg"
             )}
           >
             {copy}

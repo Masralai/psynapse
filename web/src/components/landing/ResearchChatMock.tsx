@@ -6,7 +6,7 @@ import { MessageSquare, Plug, Command, Plus } from "lucide-react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { ToolStepRow } from "@/components/app/ToolStepRow";
-import { mockAnswer } from "@/lib/mock/data";
+import { mockAnswer, mockSources } from "@/lib/mock/data";
 import { Kbd } from "@/components/ui/kbd";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import type { ToolStep } from "@/lib/types";
@@ -79,7 +79,7 @@ export function ResearchChatMock() {
   const visible = Math.min(STEPS.length, Math.max(0, phase));
 
   return (
-    <section className="relative overflow-hidden">
+    <section data-section="agent" data-ready="true" className="relative overflow-hidden">
       <ColorField tone="teal" />
       <SectionShell
         label="Agentic answers"
@@ -166,16 +166,14 @@ export function ResearchChatMock() {
                     animate={{ opacity: 1, y: 0 }}
                     className="mt-4 flex flex-wrap gap-1.5"
                   >
-                    {["Annual Report 2025", "Gartner outlook", "Keynote", "Pricing benchmark"].map(
-                      (s) => (
-                        <span
-                          key={s}
-                          className="rounded-full border border-hairline bg-surface-raised/60 px-2.5 py-1 font-mono text-[10px] text-fg-tertiary"
-                        >
-                          {s}
-                        </span>
-                      )
-                    )}
+                    {mockSources.slice(0, 4).map((s) => (
+                      <span
+                        key={s.id}
+                        className="rounded-full border border-hairline bg-surface-raised/60 px-2.5 py-1 font-mono text-[10px] text-fg-tertiary"
+                      >
+                        {s.title}
+                      </span>
+                    ))}
                   </motion.div>
                 )}
 
@@ -205,20 +203,21 @@ export function ResearchChatMock() {
                 </span>
               </div>
             </div>
-            <div className="relative overflow-hidden rounded-card border border-hairline bg-card/60 p-5 glass-top">
+            <div className="relative overflow-hidden rounded-[16px] border border-hairline bg-ink p-5">
               <div className="mb-2 flex items-center gap-2 text-[13px] font-medium">
-                <Plug className="size-4 text-fg-secondary" /> Connectors
+                <Plug className="size-4 text-fg-secondary" /> Context control
               </div>
-              <p className="text-[12px] text-fg-tertiary">
-                Pull in Notion, Drive, Slack and more.
+              <p className="text-[12px] leading-relaxed text-fg-tertiary">
+                Pick exactly which sources the answer may draw on. Anything
+                unchecked is never retrieved.
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {["Notion", "Drive", "Slack", "GitHub"].map((c) => (
+                {mockSources.slice(0, 4).map((s) => (
                   <span
-                    key={c}
-                    className="rounded-md border border-hairline bg-background/60 px-2 py-1 font-mono text-[10px] text-fg-secondary"
+                    key={s.id}
+                    className="rounded-[6px] border border-hairline bg-obsidian px-2 py-1 font-mono text-[10px] text-fg-secondary"
                   >
-                    {c}
+                    {s.type}
                   </span>
                 ))}
               </div>

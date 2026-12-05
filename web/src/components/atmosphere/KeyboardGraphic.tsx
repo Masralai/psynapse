@@ -34,9 +34,9 @@ export function KeyboardGraphic({
       className={cn("pointer-events-none select-none", className)}
       style={{ opacity }}
     >
-      <div className="mx-auto flex max-w-3xl flex-col gap-1.5">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2">
         {ROWS.map((row, r) => (
-          <div key={r} className="flex justify-center gap-1.5">
+          <div key={r} className="flex justify-center gap-2">
             {row.map((_, c) => {
               const id = `${r}-${c}`;
               const lit = litKeys?.has(id);
@@ -44,21 +44,20 @@ export function KeyboardGraphic({
                 <span
                   key={c}
                   className={cn(
-                    "h-8 flex-1 rounded-md border transition-colors duration-200",
+                    "h-11 flex-1 rounded-[7px] border transition-colors duration-200",
                     lit
                       ? "border-coral/60 bg-coral/25 shadow-[0_0_18px_rgba(255,99,99,0.4)]"
-                      : "border-white/30 bg-white/[0.02]"
+                      : "border-white/25 bg-white/[0.03]"
                   )}
-                  style={{ maxWidth: 46 }}
                 />
               );
             })}
           </div>
         ))}
-        <div className="flex justify-center gap-1.5">
-          <span className="h-8 w-1/5 rounded-md border border-white/30" />
-          <span className="h-8 flex-[3] rounded-md border border-white/30" />
-          <span className="h-8 w-1/5 rounded-md border border-white/30" />
+        <div className="flex justify-center gap-2">
+          <span className="h-11 w-1/5 rounded-[7px] border border-white/25 bg-white/[0.03]" />
+          <span className="h-11 flex-[3] rounded-[7px] border border-white/25 bg-white/[0.03]" />
+          <span className="h-11 w-1/5 rounded-[7px] border border-white/25 bg-white/[0.03]" />
         </div>
       </div>
     </div>

@@ -6,15 +6,11 @@ import {
   FilePlus2,
   Search,
   FileText,
-  ListChecks,
-  Mic,
   Layers,
   Cpu,
   Settings,
-  Download,
   RefreshCw,
   MessageSquare,
-  Boxes,
   type LucideIcon,
 } from "lucide-react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
@@ -28,9 +24,8 @@ const DOCK: { id: string; label: string; icon: LucideIcon; caption: string; key:
   [
     { id: "sources", label: "Sources", icon: Layers, caption: "Add, search and toggle sources in context", key: "1-1" },
     { id: "ask", label: "Ask", icon: MessageSquare, caption: "Ask across your notebook and get cited answers", key: "1-2" },
-    { id: "studio", label: "Studio", icon: Boxes, caption: "Generate summaries, guides, FAQs, audio", key: "1-3" },
-    { id: "search", label: "Search", icon: Search, caption: "Full-text search across every indexed chunk", key: "1-4" },
-    { id: "models", label: "Models", icon: Cpu, caption: "Switch the active model in one keystroke", key: "1-5" },
+    { id: "search", label: "Search", icon: Search, caption: "Full-text search across every indexed chunk", key: "1-3" },
+    { id: "settings", label: "Settings", icon: Settings, caption: "Set models and providers from one place", key: "1-4" },
   ];
 
 const COMMANDS: Record<string, { icon: LucideIcon; label: string; hint?: string }[]> = {
@@ -44,28 +39,21 @@ const COMMANDS: Record<string, { icon: LucideIcon; label: string; hint?: string 
     { icon: MessageSquare, label: "Summarise notebook" },
     { icon: RefreshCw, label: "Re-ask last question" },
   ],
-  studio: [
-    { icon: ListChecks, label: "Generate study guide" },
-    { icon: ListChecks, label: "Generate FAQ" },
-    { icon: Mic, label: "Generate audio overview" },
-  ],
   search: [
     { icon: Search, label: "Search all notebooks", hint: "⌘ ⇧ F" },
     { icon: Layers, label: "Search within this source" },
   ],
-  models: [
+  settings: [
     { icon: Cpu, label: "Switch model", hint: "⌘ M" },
     { icon: Settings, label: "Open settings", hint: "⌘ ," },
-    { icon: Download, label: "Export notebook" },
   ],
 };
 
 const QUERIES: Record<string, string> = {
   sources: "source",
   ask: "summ",
-  studio: "guide",
   search: "search",
-  models: "model",
+  settings: "model",
 };
 
 export function CommandPaletteDemo() {
@@ -143,7 +131,7 @@ export function CommandPaletteDemo() {
   const litKeys = new Set([dock.key, "2-1", "2-2"]);
 
   return (
-    <section id="features" className="relative overflow-hidden">
+    <section id="features" data-section="command-palette" data-ready="true" className="relative overflow-hidden">
       <ColorField tone="neutral" />
       <SectionShell
         label="Command palette"
