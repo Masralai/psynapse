@@ -85,7 +85,7 @@ class TestCrawl4aiLocalReadiness:
         monkeypatch.setattr(
             cap.importlib.util, "find_spec", lambda name, *a, **k: object()
         )
-        # PLAYWRIGHT_BROWSERS_PATH set to an empty dir → no chromium installed.
+        # PLAYWRIGHT_BROWSERS_PATH set to an empty dir -> no chromium installed.
         monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(tmp_path))
         assert cap.crawl4ai_local_ready() is False
 
