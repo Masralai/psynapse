@@ -61,6 +61,7 @@ build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 dev = [
+    "fastembed>=0.9.1",
     "mypy>=1.11.1",
     "pre-commit>=4.1.0",
     "pytest>=9.0.3",

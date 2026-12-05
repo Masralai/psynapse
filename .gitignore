@@ -15,6 +15,8 @@ __pycache__/
 *.md
 !/README.md
 *.txt
+*.png
+*.pdf
 temp/
 google-credentials.json
 # Distribution / packaging
