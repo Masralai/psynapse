@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Kbd } from "@/components/ui/kbd";
 import { useWorkspaceStore } from "@/lib/stores/workspace-store";
 import { cn } from "@/lib/utils";
 
@@ -49,9 +48,7 @@ export function AppTopBar({ notebookName, onOpenPalette }: AppTopBarProps) {
         onClick={onOpenPalette}
         className="ml-auto flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-2.5 py-1.5 text-[12px] text-fg-tertiary transition-colors hover:text-foreground"
       >
-        <span className="font-mono text-[10px] text-fg-tertiary">⌘</span>
         <span className="hidden sm:inline">Search &amp; actions</span>
-        <Kbd>⌘K</Kbd>
       </button>
     </header>
   );

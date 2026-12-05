@@ -4,7 +4,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { motion } from "framer-motion";
 import * as Popover from "@radix-ui/react-popover";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
-import { ColorField } from "@/components/atmosphere/ColorField";
 import { mockAnswer } from "@/lib/mock/data";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -28,9 +27,8 @@ type Thread = { d: string; marker: number };
 
 /**
  * The signature citations moment. As the section enters view, the answer is
- * written sentence by sentence and each sentence draws a coloured SVG thread
- * to its source passage card, which lifts and highlights. The toggle controls
- * the threads. Blue field.
+ * written sentence by sentence and each sentence draws a thread to its source
+ * passage card, which lifts and highlights.
  */
 export function CitationsDemo() {
   const reduced = usePrefersReducedMotion();
@@ -114,12 +112,12 @@ export function CitationsDemo() {
 
   return (
     <section id="citations" data-section="citations" data-ready="true" className="relative overflow-hidden">
-      <ColorField tone="blue" />
+      
       <SectionShell
         label="Verifiable answers"
         title="Every claim has"
         titleDim="a receipt."
-        copy="Each sentence threads to the exact passage, page and chunk. Toggle the map to trace the evidence."
+        copy="Each sentence threads to the exact passage, page and chunk, so the evidence is easy to trace."
       >
         <div
           ref={ref}
@@ -128,7 +126,7 @@ export function CitationsDemo() {
           {/* measurement wrapper keeps svg + columns in one coordinate space */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2 font-mono text-[11px] text-fg-tertiary">
-              <span className="font-mono text-[10px] text-info">[trace]</span>
+              
               {revealed}/{SENTENCES.length} sentences traced
             </div>
             
@@ -151,7 +149,7 @@ export function CitationsDemo() {
                       key={t.marker}
                       d={t.d}
                       fill="none"
-                      stroke={active ? "rgba(86,194,255,0.95)" : "rgba(86,194,255,0.5)"}
+                      stroke={active ? "rgba(255,99,99,0.85)" : "rgba(255,99,99,0.35)"}
                       strokeWidth={active ? 1.6 : 1}
                       strokeDasharray="4 5"
                       initial={{ pathLength: 0, opacity: 0 }}
@@ -167,7 +165,7 @@ export function CitationsDemo() {
             )}
 
             {/* answer column */}
-            <div className="rounded-panel border border-hairline bg-card/60 p-6 glass-top">
+            <div className="rounded-panel border border-white/[0.1] bg-background/20 p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] backdrop-blur-xl backdrop-saturate-150">
               <div className="mb-4 font-mono text-[10px] uppercase tracking-wide text-fg-tertiary">
                 Answer
               </div>
@@ -198,8 +196,8 @@ export function CitationsDemo() {
                             className={cn(
                               "mx-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[5px] border px-1 align-baseline font-mono text-[11px] leading-none transition-all",
                               mapping && on
-                                ? "border-info/50 bg-info/15 text-info"
-                                : "border-coral/40 bg-coral-tint text-coral"
+                                ? "border-coral/50 bg-coral/15 text-coral"
+                                : "border-coral/30 bg-coral-tint text-coral/80"
                             )}
                             aria-label={`Citation ${s.marker}`}
                           >
@@ -250,18 +248,18 @@ export function CitationsDemo() {
                       x: active ? 4 : 0,
                       borderColor:
                         active || (mapping && on)
-                          ? "rgba(86,194,255,0.5)"
-                          : "rgba(255,255,255,0.07)",
+                          ? "rgba(255,99,99,0.35)"
+                          : "rgba(255,255,255,0.1)",
                       backgroundColor:
                         active || (mapping && on)
-                          ? "rgba(86,194,255,0.08)"
-                          : "rgba(17,18,22,0.6)",
+                          ? "rgba(255,99,99,0.06)"
+                          : "rgba(10,11,13,0.28)",
                     }}
                     transition={{ duration: 0.4 }}
-                    className="rounded-lg border p-3"
+                    className="rounded-lg border p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-lg backdrop-saturate-150"
                   >
                     <div className="mb-1.5 flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-info">
+                      <span className="font-mono text-[10px] text-coral">
                         [{s.marker}]
                       </span>
                       <span className="truncate font-mono text-[11px] text-fg-secondary">

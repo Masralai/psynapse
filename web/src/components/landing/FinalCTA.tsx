@@ -1,24 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export function FinalCTA() {
   const [copied, setCopied] = useState(false);
-  const [near, setNear] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   const clone = "git clone https://github.com/masralai/psynapse.git";
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => setNear(e.isIntersecting),
-      { threshold: 0.3 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
   const copy = async () => {
     try {
@@ -32,14 +19,10 @@ export function FinalCTA() {
 
   return (
     <section
-      ref={ref}
       data-section="closing"
       data-ready="true"
-      className="relative overflow-hidden px-6 pb-0 pt-32 mb-24"
+      className="relative overflow-hidden px-6 py-24 sm:py-28"
     >
-
-
-
       <div className="relative mx-auto max-w-4xl text-center">
         <h2 className="text-balance text-[27px] font-normal leading-[1.15] tracking-[0.004em]">
           Take the short way.
@@ -72,9 +55,6 @@ export function FinalCTA() {
           </div>
         </div>
       </div>
-
-      {/* keyboard that lights as you near the section */}
-      
     </section>
   );
 }

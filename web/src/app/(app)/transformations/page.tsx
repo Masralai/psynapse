@@ -8,6 +8,7 @@ import { PillTabs } from "@/components/common/PillTabs";
 import { GlowCard } from "@/components/common/GlowCard";
 import { useAllSources, useDeleteTransformation, useRunTransformation, useTransformations } from "@/lib/hooks/use-workspace";
 import { FormattedText } from "@/components/app/StreamingAnswer";
+import { CircleNotch, PencilSimple, Trash } from "@phosphor-icons/react";
 
 type Tab = "prompts" | "playground";
 
@@ -40,9 +41,8 @@ export default function TransformationsPage() {
       actions={
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
+          className="inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
         >
-          <Plus className="size-3.5" />
           New prompt
         </button>
       }
@@ -79,9 +79,8 @@ export default function TransformationsPage() {
             ))}
             <button
               onClick={openCreate}
-              className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-hairline-strong text-fg-tertiary transition-colors hover:border-fg-tertiary hover:text-foreground"
+              className="flex min-h-[140px] items-center justify-center rounded-card border border-dashed border-hairline-strong text-fg-tertiary transition-colors hover:border-fg-tertiary hover:text-foreground"
             >
-              <Plus className="size-5" />
               <span className="text-[12px]">New transformation</span>
             </button>
           </div>
@@ -115,11 +114,7 @@ function TransformationCard({
   const del = useDeleteTransformation();
   return (
     <GlowCard glow="violet" className="flex flex-col p-4">
-      <div className="flex items-start gap-2.5">
-        <span className="grid size-7 shrink-0 place-items-center rounded-md border border-hairline bg-background/50">
-          <Wand2 className="size-3.5 text-fg-secondary" />
-        </span>
-        <div className="min-w-0 flex-1">
+      <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <h3 className="truncate text-[13px] font-medium">
               {transformation.title}
@@ -133,7 +128,6 @@ function TransformationCard({
           <p className="mt-0.5 line-clamp-2 text-[12px] text-fg-tertiary">
             {transformation.description || "No description."}
           </p>
-        </div>
       </div>
 
       <p className="mt-2.5 line-clamp-2 rounded-md border border-hairline bg-background/40 px-2 py-1.5 font-mono text-[10.5px] leading-relaxed text-fg-tertiary">
@@ -143,23 +137,23 @@ function TransformationCard({
       <div className="mt-auto flex items-center gap-1 pt-3">
         <button
           onClick={onRun}
-          className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-foreground transition-colors hover:bg-white/[0.1]"
+          className="inline-flex items-center rounded-full bg-white/[0.06] px-2.5 py-1 text-[11px] text-foreground transition-colors hover:bg-white/[0.1]"
         >
-          <Play className="size-3" /> Run
+          Run
         </button>
         <button
           onClick={onEdit}
           aria-label={`Edit ${transformation.title}`}
           className="grid size-6 place-items-center rounded text-fg-tertiary hover:bg-white/[0.05] hover:text-foreground"
         >
-          <Pencil className="size-3.5" />
+          <PencilSimple className="size-3.5" />
         </button>
         <button
           onClick={() => del.mutate(transformation.id)}
           aria-label={`Delete ${transformation.title}`}
           className="grid size-6 place-items-center rounded text-fg-tertiary hover:bg-destructive/10 hover:text-destructive"
         >
-          <Trash2 className="size-3.5" />
+          <Trash className="size-3.5" />
         </button>
         <span className="ml-auto font-mono text-[10px] text-fg-tertiary">
           {transformation.modelId ?? "default model"}
@@ -250,18 +244,15 @@ function Playground({
             disabled={!active || !effectiveInput.trim() || run.isPending}
             className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
           >
-            {run.isPending ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Play className="size-3.5" />
+            {run.isPending && (
+              <CircleNotch className="size-3.5 animate-spin" />
             )}
             Run
           </button>
         </div>
 
         <div className="min-h-[220px] rounded-card border border-hairline bg-card/50 p-3">
-          <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-tertiary">
-            <FileText className="size-3" />
+          <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-tertiary">
             Output
           </div>
           {run.error ? (

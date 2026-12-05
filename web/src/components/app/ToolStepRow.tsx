@@ -23,11 +23,19 @@ export function ToolStepRow({
       transition={{ ...appMotion.ui, delay: index * appMotion.listStagger }}
       className="flex items-center gap-2 py-0.5 text-[13px] text-fg-secondary"
     >
-      <span className="grid size-4 place-items-center">
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-4 place-items-center rounded-[3px] border font-mono text-[10px] leading-none",
+          step.status === "running"
+            ? "border-hairline-strong text-fg-tertiary"
+            : "border-[var(--ok)] bg-[var(--ok)]/15 text-[var(--ok)]"
+        )}
+      >
         {step.status === "running" ? (
-          <Loader2 className="size-3.5 animate-spin text-coral" />
+          <span className="block h-1 w-2 animate-pulse bg-fg-tertiary" />
         ) : (
-          <Check className="size-3.5 text-[var(--ok)]" />
+          "✓"
         )}
       </span>
       <span className={cn(step.status === "done" && "text-fg-tertiary")}>

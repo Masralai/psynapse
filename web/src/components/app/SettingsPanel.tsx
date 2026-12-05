@@ -8,6 +8,7 @@ import type { Settings } from "@/lib/types";
 import { appMotion } from "@/lib/motion";
 import { mockModels } from "@/lib/mock/data";
 import { cn } from "@/lib/utils";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 
 const PROVIDERS = ["OpenAI", "Anthropic", "Gemini", "Ollama"];
 
@@ -56,7 +57,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
         </div>
       )}
 
-      <Section icon={Cpu} title="Model provider" hint="Where answers come from">
+      <Section title="Model provider" hint="Where answers come from">
         <div className="flex flex-wrap gap-2">
           {PROVIDERS.map((p) => (
             <Pill
@@ -83,7 +84,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
         </Field>
       </Section>
 
-      <Section icon={KeyRound} title="API key" hint="Stored locally, never sent anywhere">
+      <Section title="API key" hint="Stored locally, never sent anywhere">
         <div className="flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-3 py-2">
           <input
             type={showKey ? "text" : "password"}
@@ -97,12 +98,12 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
             className="text-fg-tertiary hover:text-foreground"
             aria-label={showKey ? "Hide key" : "Show key"}
           >
-            {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            {showKey ? <EyeSlash className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
       </Section>
 
-      <Section icon={Boxes} title="Embedding model" hint="Used to index your sources">
+      <Section title="Embedding model" hint="Used to index your sources">
         <Field label="Model">
           <input
             value={form.embeddingModel}
@@ -112,7 +113,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
         </Field>
       </Section>
 
-      <Section icon={Scissors} title="Chunking" hint="How sources are split for retrieval">
+      <Section title="Chunking" hint="How sources are split for retrieval">
         <div className="grid grid-cols-2 gap-3">
           <Field label={`Chunk size · ${form.chunkSize}`}>
             <input
@@ -139,7 +140,7 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
         </div>
       </Section>
 
-      <Section icon={HardDrive} title="Storage" hint="Where indexes live on disk">
+      <Section title="Storage" hint="Where indexes live on disk">
         <input
           value={form.storageLocation}
           onChange={(e) => set("storageLocation", e.target.value)}
@@ -148,15 +149,13 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
       </Section>
 
       <div className="flex items-center justify-between pt-2">
-        <span className="flex items-center gap-1.5 text-[12px] text-fg-tertiary">
-          <ShieldCheck className="size-3.5" />
+        <span className="text-[12px] text-fg-tertiary">
           Local single-user workspace
         </span>
         <button
           onClick={onSave}
-          className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-[13px] font-medium text-background hover:opacity-90"
+          className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-[13px] font-medium text-background hover:opacity-90"
         >
-          {saved ? <Check className="size-4 text-background" /> : null}
           {saved ? "Saved" : "Save changes"}
         </button>
       </div>
@@ -165,26 +164,19 @@ export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
 }
 
 function Section({
-  icon: Icon,
   title,
   hint,
   children,
 }: {
-  icon: React.ElementType;
   title: string;
   hint: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="rounded-card border border-hairline bg-card/50 p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="grid size-7 place-items-center rounded-md border border-hairline bg-background/50">
-          <Icon className="size-3.5 text-fg-secondary" />
-        </span>
-        <div>
-          <div className="text-[13px] font-medium">{title}</div>
-          <div className="font-mono text-[10px] text-fg-tertiary">{hint}</div>
-        </div>
+      <div className="mb-3">
+        <div className="text-[13px] font-medium">{title}</div>
+        <div className="font-mono text-[10px] text-fg-tertiary">{hint}</div>
       </div>
       <div className="space-y-3">{children}</div>
     </div>

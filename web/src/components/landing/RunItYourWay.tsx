@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
-import { ColorField } from "@/components/atmosphere/ColorField";
-import { Kbd } from "@/components/ui/kbd";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 const PROVIDERS = [
@@ -21,7 +19,7 @@ const OUTPUT = ["postgres ready", "api ready", "app listening on :3000"];
 export function RunItYourWay() {
   return (
     <section data-section="self-host" data-ready="true" id="self-host" className="relative overflow-hidden">
-      <ColorField tone="blue" />
+      
       <SectionShell
         label="Run it your way"
         title="Yours to host."
@@ -128,7 +126,6 @@ function TerminalBlock() {
           {typed.length < cmd.length && (
             <span className="inline-block h-3.5 w-1.5 animate-pulse bg-coral" />
           )}
-          {typed.length >= cmd.length && <Kbd className="ml-1">⏎</Kbd>}
         </div>
         {OUTPUT.slice(0, outLines).map((l) => (
           <div key={l} className="flex items-center gap-2 text-[12px] text-fg-tertiary">

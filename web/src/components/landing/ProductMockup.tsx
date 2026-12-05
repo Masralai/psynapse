@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { FilePdf, GlobeSimple, Microphone, NotePencil, YoutubeLogo } from "@phosphor-icons/react";
 import { mockAnswer, mockChunks, mockSources } from "@/lib/mock/data";
-import { SourceIcon } from "@/components/app/SourceIcon";
 import { StatusDot } from "@/components/app/StatusDot";
-import { Kbd } from "@/components/ui/kbd";
+
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { appMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import type { SourceType } from "@/lib/types";
 
 const QUESTION = "Why do teams adopt citation-backed RAG?";
 
@@ -17,6 +18,22 @@ const STEPS = [
   { label: "Reading matched passages", badge: "5" },
   { label: "Drafting answer", badge: "" },
 ];
+
+const SOURCE_TYPE_ICONS: Record<SourceType, typeof FilePdf> = {
+  pdf: FilePdf,
+  web: GlobeSimple,
+  youtube: YoutubeLogo,
+  audio: Microphone,
+  note: NotePencil,
+};
+
+const SOURCE_TYPE_STYLES: Record<SourceType, string> = {
+  pdf: "text-type-pdf border-type-pdf/30 bg-type-pdf/10",
+  web: "text-type-web border-type-web/30 bg-type-web/10",
+  youtube: "text-type-youtube border-type-youtube/30 bg-type-youtube/10",
+  audio: "text-type-audio border-type-audio/30 bg-type-audio/10",
+  note: "text-type-note border-type-note/30 bg-type-note/10",
+};
 
 type Phase = "idle" | "typing" | "tools" | "stream" | "cite" | "hold";
 
@@ -144,7 +161,6 @@ export function ProductMockup({
           </span>
           <span className="flex items-center gap-1.5 rounded-md border border-hairline bg-background/60 px-2 py-0.5 text-[11px] text-fg-tertiary">
             <span className="hidden font-mono text-[10px] sm:inline">Search</span>
-            <Kbd>⌘K</Kbd>
           </span>
         </div>
       </div>
@@ -156,16 +172,27 @@ export function ProductMockup({
             Sources <span>9</span>
           </div>
           <ul className="space-y-0.5">
-            {sources.map((s) => (
-              <li
-                key={s.id}
-                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary"
-              >
-                <SourceIcon type={s.type} className="size-3.5" />
-                <span className="truncate">{s.title}</span>
-                <StatusDot status={s.status} className="ml-auto" />
-              </li>
-            ))}
+            {sources.map((s) => {
+              const Icon = SOURCE_TYPE_ICONS[s.type];
+              return (
+                <li
+                  key={s.id}
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary"
+                >
+                  <span
+                    className={cn(
+                      "inline-flex size-5 shrink-0 items-center justify-center rounded-[4px] border",
+                      SOURCE_TYPE_STYLES[s.type]
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Icon size={12} weight="regular" />
+                  </span>
+                  <span className="truncate">{s.title}</span>
+                  <StatusDot status={s.status} className="ml-auto" />
+                </li>
+              );
+            })}
           </ul>
           <button className="mt-1 flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary transition-colors hover:bg-white/[0.03] hover:text-foreground">
             + Add source
@@ -190,17 +217,7 @@ export function ProductMockup({
                 key={s.label}
                 className="flex items-center gap-2 py-0.5 text-[12px] text-fg-tertiary"
               >
-                <span className="grid size-4 place-items-center">
-                  <motion.span
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={appMotion.ui}
-                    className="font-mono text-[9px] leading-none text-[var(--ok)]"
-                    aria-hidden="true"
-                  >
-                    ok
-                  </motion.span>
-                </span>
+                
                 {s.label}
                 {s.badge && (
                   <span className="rounded-full border border-hairline bg-surface-raised px-1.5 font-mono text-[10px] tabular">
@@ -248,7 +265,6 @@ export function ProductMockup({
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-hairline bg-surface-raised/60 px-3 py-2">
             <span aria-hidden="true" className="font-mono text-[10px] text-fg-tertiary">&gt;</span>
             <span className="text-[12px] text-fg-tertiary">Ask a follow-up…</span>
-            <Kbd className="ml-auto">⏎</Kbd>
           </div>
         </div>
 
@@ -293,7 +309,7 @@ export function ProductMockup({
       {/* status bar */}
       <div className="flex items-center gap-3 border-t border-hairline bg-surface-raised/60 px-4 py-1.5 font-mono text-[9px] text-fg-tertiary">
         <span className="flex items-center gap-1">
-          <span className="font-mono text-[9px] text-[var(--ok)]">[ok]</span>
+          
           indexed
         </span>
         <span>147 chunks</span>

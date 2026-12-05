@@ -9,6 +9,7 @@ import { SourceIcon } from "./SourceIcon";
 import { StatusDot } from "./StatusDot";
 import { appMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { X } from "@phosphor-icons/react";
 
 interface SourceViewerProps {
   source: Source;
@@ -80,7 +81,6 @@ export function SourceViewer({ source }: SourceViewerProps) {
                 data-flash={highlighted ? highlightNonce : undefined}
               >
                 <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] text-fg-tertiary">
-                  <FileText className="size-3" />
                   {chunk.ref}
                   {highlighted && (
                     <span className="ml-auto rounded-full bg-coral/20 px-1.5 py-0.5 text-coral">

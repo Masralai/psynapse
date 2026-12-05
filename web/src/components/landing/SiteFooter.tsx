@@ -1,7 +1,9 @@
+import Link from "next/link";
+
 const REPO = "https://github.com/masralai/psynapse";
 
 const LINKS = [
-  { label: "Docs", href: `${REPO}/tree/main/docs` },
+  { label: "Docs", href: "/docs" },
   { label: "GitHub", href: REPO },
   { label: "Issues", href: `${REPO}/issues` },
 ];
@@ -15,15 +17,23 @@ export function SiteFooter() {
           aria-label="Footer"
           className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3"
         >
-          {LINKS.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="text-[13px] text-ash transition-colors hover:text-foreground"
-            >
-              {link.label}
-            </a>
-          ))}
+          {LINKS.map((link) => {
+            const external = link.href.startsWith("http");
+            const className =
+              "text-[13px] text-ash transition-colors hover:text-foreground";
+            if (external) {
+              return (
+                <a key={link.label} href={link.href} className={className}>
+                  {link.label}
+                </a>
+              );
+            }
+            return (
+              <Link key={link.label} href={link.href} className={className}>
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </footer>

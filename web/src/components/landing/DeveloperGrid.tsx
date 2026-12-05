@@ -1,9 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { DrawInSVG, DrawStroke } from "@/components/motion/DrawInSVG";
 import { cn } from "@/lib/utils";
-
-const DOCS = "https://github.com/masralai/psynapse/tree/main/docs";
 
 /**
  * Developer grid, matched to reference pages 10-12: a full-width hairline grid
@@ -82,13 +81,12 @@ export function DeveloperGrid() {
                 The API is a FastAPI app over SurrealDB, with retrieval and
                 generation as explicit graph steps. Extend it where you need to.
               </p>
-              <a
-                href={DOCS}
+              <Link
+                href="/docs"
                 className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] text-foreground underline-offset-4 hover:underline"
               >
                 Read the docs
-               
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -136,13 +134,12 @@ export function DeveloperGrid() {
 
       <div className="border-t border-hairline">
         <div className="mx-auto flex max-w-6xl items-center justify-center px-6 py-8">
-          <a
-            href={DOCS}
+          <Link
+            href="/docs"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ash transition-colors hover:text-foreground"
           >
             Get started
-            
-          </a>
+          </Link>
         </div>
       </div>
     </section>

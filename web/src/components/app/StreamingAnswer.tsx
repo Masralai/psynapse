@@ -35,7 +35,6 @@ export function StreamingAnswer({
         <Collapsible
           title={
             <span className="flex items-center gap-2">
-              <Lightbulb className="size-3.5 text-fg-secondary" />
               Individual answers
               <span className="font-mono text-[10px] text-fg-tertiary">
                 {answers.length}
@@ -60,13 +59,15 @@ export function StreamingAnswer({
         <div className="rounded-card border border-hairline-strong bg-card/60 p-4">
           <div className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-fg-tertiary">
             {isStreaming && !finalAnswer ? (
-              <>
-                <Loader2 className="size-3.5 animate-spin" />
-                Working
-              </>
+              <span className="animate-pulse">Working…</span>
             ) : (
               <>
-                <CheckCircle2 className="size-3.5 text-[var(--ok)]" />
+                <span
+                  aria-hidden="true"
+                  className="grid size-3.5 place-items-center rounded-[3px] border border-[var(--ok)] bg-[var(--ok)]/15 font-mono text-[9px] leading-none text-[var(--ok)]"
+                >
+                  ✓
+                </span>
                 Final answer
               </>
             )}
@@ -98,10 +99,7 @@ function StrategyTrace({ strategy }: { strategy: StrategyData }) {
     <Collapsible
       defaultOpen={false}
       title={
-        <span className="flex items-center gap-2">
-          <Sparkles className="size-3.5 text-coral" />
-          Strategy
-        </span>
+        <span className="flex items-center gap-2">Strategy</span>
       }
     >
       <div className="space-y-3">
@@ -151,12 +149,15 @@ function Collapsible({
         className="flex w-full items-center justify-between px-3 py-2.5 text-[12px] font-medium text-fg-secondary hover:text-foreground"
       >
         {title}
-        <ChevronDown
+        <span
+          aria-hidden="true"
           className={cn(
-            "size-3.5 text-fg-tertiary transition-transform",
+            "text-[10px] text-fg-tertiary transition-transform",
             open && "rotate-180"
           )}
-        />
+        >
+          ▾
+        </span>
       </button>
       {open && <div className="px-3 pb-3">{children}</div>}
     </div>

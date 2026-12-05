@@ -6,7 +6,6 @@ import type { ChatMessage } from "@/lib/types";
 import { useChat } from "@/lib/hooks/use-chat";
 import { ToolStepRow } from "./ToolStepRow";
 import { CitationChip } from "./CitationChip";
-import { Kbd } from "@/components/ui/kbd";
 import { appMotion } from "@/lib/motion";
 
 const SUGGESTIONS = [
@@ -97,10 +96,7 @@ export function ChatPanel({ notebookId }: { notebookId: string }) {
             )}
           </div>
           <div className="mt-2 flex items-center gap-1.5 px-1 font-mono text-[10px] text-fg-tertiary">
-            <Kbd>⌘</Kbd>
-            <Kbd>↵</Kbd>
-            <span>to ask</span>
-            <span className="ml-auto">Answers cite every source</span>
+            <span>Answers cite every source</span>
           </div>
         </div>
       </div>

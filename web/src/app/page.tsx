@@ -1,5 +1,5 @@
 "use client";
-
+import AnimatedContent from '../components/ui/AnimatedContent'
 import { NavPill } from "@/components/landing/NavPill";
 import { Hero } from "@/components/landing/Hero";
 import { ProductMockup } from "@/components/landing/ProductMockup";
@@ -23,7 +23,15 @@ export default function LandingPage() {
     <main id="main" className="relative">
       <Grain />
       <NavPill />
-
+      <AnimatedContent
+        distance={100}
+        direction="vertical"
+        duration={0.8}
+        ease="power3.out"
+        blur={0.5}
+        stagger={0.08}
+        threshold={0.1}
+      >
       <Hero mockup={<ProductMockup />} />
       <CommandPaletteDemo />
       <CitationsDemo />
@@ -32,9 +40,10 @@ export default function LandingPage() {
       <ScrollReveal />
       <Principles />
       <RunItYourWay />
-      <DeveloperGrid />
+      {/* <DeveloperGrid /> */}
       <FinalCTA />
       <SiteFooter />
+      </AnimatedContent>
     </main>
   );
 }

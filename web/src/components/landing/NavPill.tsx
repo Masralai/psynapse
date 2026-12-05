@@ -3,12 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { label: "Docs", href: "#docs" },
-  { label: "Features", href: "#features" },
-  { label: "Self-host", href: "#self-host" },
+  { label: "Docs", href: "/docs" },
+  { label: "Features", href: "/#features" },
+  { label: "Self-host", href: "/#self-host" },
   { label: "GitHub", href: "https://github.com/masralai/psynapse" },
 ];
 
@@ -21,6 +22,7 @@ const LINKS = [
  */
 export function NavPill() {
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -33,10 +35,11 @@ export function NavPill() {
     <nav className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-[18px]">
       <div
         className={cn(
-          "pointer-events-auto flex h-14 w-full max-w-[1036px] items-center gap-1 rounded-[20px] border px-2 transition-colors duration-300",
+          "pointer-events-auto flex h-14 w-full max-w-[1036px] items-center gap-1 rounded-[12px] border px-2 backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300",
+          "shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_36px_rgba(0,0,0,0.30)]",
           scrolled
-            ? "border-hairline bg-void/90 backdrop-blur-xl"
-            : "border-hairline bg-void/80 backdrop-blur-lg"
+            ? "border-white/[0.12] bg-background/40"
+            : "border-white/[0.08] bg-background/20"
         )}
       >
         <Link
@@ -55,20 +58,29 @@ export function NavPill() {
         </Link>
 
         <div className="mx-auto hidden items-center md:flex">
-          {LINKS.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="rounded-full px-3 py-1.5 text-[13px] text-ash transition-colors hover:text-foreground"
-            >
-              {l.label}
-            </Link>
-          ))}
+          {LINKS.map((l) => {
+            const active =
+              l.href === "/docs"
+                ? pathname === "/docs" || pathname.startsWith("/docs/")
+                : false;
+            return (
+              <Link
+                key={l.label}
+                href={l.href}
+                className={cn(
+                  "rounded-full px-3 py-1.5 text-[13px] transition-colors hover:text-foreground",
+                  active ? "text-foreground" : "text-ash"
+                )}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </div>
 
         <Link
           href="/notebooks"
-          className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-mist px-3 text-[13px] font-medium text-iron transition-colors hover:bg-white md:ml-0"
+          className="ml-auto mr-2 inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-mist px-3 text-[13px] font-medium text-iron transition-colors hover:bg-white md:ml-0"
         >
           Open app
         </Link>

@@ -6,10 +6,10 @@ import { AppPage } from "@/components/app/AppPage";
 import { PillTabs } from "@/components/common/PillTabs";
 import { NotebookScopeSelector } from "@/components/app/NotebookScopeSelector";
 import { StreamingAnswer } from "@/components/app/StreamingAnswer";
-import { Kbd } from "@/components/ui/kbd";
 import { useAsk } from "@/lib/hooks/use-ask";
 import { useSearch, useSettings } from "@/lib/hooks/use-workspace";
 import { cn } from "@/lib/utils";
+import { CircleNotch, FileText, Note } from "@phosphor-icons/react";
 
 type Mode = "ask" | "search";
 
@@ -66,15 +66,10 @@ function AskPanel({
 
   return (
     <div className="rounded-panel border border-hairline bg-card/50 p-4 sm:p-5">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="grid size-7 place-items-center rounded-md border border-hairline bg-background/50">
-          <Sparkles className="size-3.5 text-coral" />
-        </span>
-        <div>
-          <div className="text-[13px] font-medium">Ask your knowledge base</div>
-          <div className="font-mono text-[10px] text-fg-tertiary">
-            strategy → answers → final · {model}
-          </div>
+      <div className="mb-3">
+        <div className="text-[13px] font-medium">Ask your knowledge base</div>
+        <div className="font-mono text-[10px] text-fg-tertiary">
+          strategy → answers → final · {model}
         </div>
       </div>
 
@@ -104,25 +99,20 @@ function AskPanel({
             />
           </div>
           <div className="flex flex-1 items-center gap-2 sm:justify-end">
-            <span className="hidden items-center gap-1 font-mono text-[10px] text-fg-tertiary sm:flex">
-              <Kbd>⌘</Kbd>
-              <Kbd>↵</Kbd>
-              to ask
-            </span>
             {ask.isStreaming ? (
               <button
                 onClick={ask.stop}
-                className="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong px-4 py-2 text-[12px] font-medium text-foreground hover:bg-white/5"
+                className="inline-flex items-center rounded-full border border-hairline-strong px-4 py-2 text-[12px] font-medium text-foreground hover:bg-white/5"
               >
-                <StopCircle className="size-4" /> Stop
+                Stop
               </button>
             ) : (
               <button
                 onClick={submit}
                 disabled={!question.trim()}
-                className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
+                className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
               >
-                <Send className="size-3.5" /> Ask
+                Ask
               </button>
             )}
           </div>
@@ -173,8 +163,7 @@ function SearchPanel({
     <div className="space-y-4">
       <div className="rounded-panel border border-hairline bg-card/50 p-4 sm:p-5">
         <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="flex flex-1 items-center gap-2 rounded-md border border-hairline bg-background/60 px-3 py-2 focus-within:border-hairline-strong">
-            <Search className="size-4 text-fg-tertiary" />
+          <div className="flex flex-1 items-center rounded-md border border-hairline bg-background/60 px-3 py-2 focus-within:border-hairline-strong">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -190,10 +179,8 @@ function SearchPanel({
             disabled={isEmptyQuery || search.isPending}
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[12px] font-medium text-background transition-opacity disabled:opacity-30"
           >
-            {search.isPending ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <Search className="size-3.5" />
+            {search.isPending && (
+              <CircleNotch className="size-3.5 animate-spin" />
             )}
             Search
           </button>
@@ -226,13 +213,11 @@ function SearchPanel({
               <Toggle
                 checked={searchSources}
                 onChange={setSearchSources}
-                icon={<FileText className="size-3" />}
                 label="Sources"
               />
               <Toggle
                 checked={searchNotes}
                 onChange={setSearchNotes}
-                icon={<StickyNote className="size-3" />}
                 label="Notes"
               />
             </div>
@@ -270,7 +255,7 @@ function SearchPanel({
                   <div className="group rounded-card border border-hairline bg-card/50 px-3 py-2.5 transition-colors hover:border-hairline-strong">
                     <div className="flex items-center gap-2">
                       {r.id.startsWith("note:") ? (
-                        <StickyNote className="size-3.5 text-type-note" />
+                        <Note className="size-3.5 text-type-note" />
                       ) : (
                         <FileText className="size-3.5 text-type-pdf" />
                       )}
@@ -308,12 +293,10 @@ function Label({ children }: { children: React.ReactNode }) {
 function Toggle({
   checked,
   onChange,
-  icon,
   label,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
-  icon: React.ReactNode;
   label: string;
 }) {
   return (
@@ -322,13 +305,12 @@ function Toggle({
       onClick={() => onChange(!checked)}
       aria-pressed={checked}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2 py-1 transition-colors",
+        "inline-flex items-center rounded-full border px-2 py-1 transition-colors",
         checked
           ? "border-hairline-strong bg-white/[0.05] text-foreground"
           : "border-hairline text-fg-tertiary hover:text-foreground"
       )}
     >
-      {icon}
       {label}
     </button>
   );

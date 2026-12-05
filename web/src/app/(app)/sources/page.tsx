@@ -51,8 +51,7 @@ export default function SourcesPage() {
       description={`${indexed} of ${sources.length} sources indexed across your notebooks.`}
       actions={
         <>
-          <div className="flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-2 py-1.5">
-            <Search className="size-3.5 text-fg-tertiary" />
+          <div className="flex items-center rounded-md border border-hairline bg-background/60 px-2 py-1.5">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -63,9 +62,8 @@ export default function SourcesPage() {
           </div>
           <Link
             href="/notebook/demo"
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
           >
-            <Plus className="size-3.5" />
             Add source
           </Link>
         </>
@@ -99,9 +97,6 @@ export default function SourcesPage() {
         </div>
       ) : filtered.length === 0 ? (
         <GlowCard className="flex flex-col items-center justify-center px-6 py-14 text-center">
-          <span className="mb-4 grid size-11 place-items-center rounded-full border border-hairline bg-background/50">
-            <FileText className="size-5 text-fg-tertiary" />
-          </span>
           <p className="text-[14px] font-medium text-foreground">
             No sources match.
           </p>
@@ -128,18 +123,15 @@ function SourceTile({ source, notebook }: { source: Source; notebook: string }) 
   return (
     <Link
       href={`/sources/${encodeURIComponent(source.id)}`}
-      className="group flex flex-col rounded-card border border-hairline bg-card/50 p-3 transition-colors hover:border-hairline-strong hover:bg-card"
+      className="flex flex-col rounded-card border border-hairline bg-card/50 p-3 transition-colors hover:border-hairline-strong hover:bg-card"
     >
       <div className="flex items-start gap-2.5">
         <span className="grid size-8 shrink-0 place-items-center rounded-md border border-hairline bg-background/50">
           <SourceIcon type={source.type} className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="truncate text-[13px] font-medium text-foreground">
-              {source.title}
-            </span>
-            <ArrowUpRight className="size-3 shrink-0 text-fg-tertiary opacity-0 transition-opacity group-hover:opacity-100" />
+          <div className="truncate text-[13px] font-medium text-foreground">
+            {source.title}
           </div>
           <div className="mt-0.5 truncate font-mono text-[10px] text-fg-tertiary">
             {source.origin ?? sourceTypeLabel(source.type)}

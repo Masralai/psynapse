@@ -14,6 +14,7 @@ import {
   useUpdateNotebook,
 } from "@/lib/hooks/use-workspace";
 import { cn } from "@/lib/utils";
+import { CircleNotch, List, SquaresFour } from "@phosphor-icons/react";
 
 type ViewMode = "grid" | "list";
 
@@ -70,7 +71,7 @@ export default function NotebooksPage() {
               onClick={() => setView("grid")}
               label="Grid view"
             >
-              <LayoutGrid className="size-4" />
+              <SquaresFour className="size-4" />
             </ViewButton>
             <ViewButton
               active={view === "list"}
@@ -80,8 +81,7 @@ export default function NotebooksPage() {
               <List className="size-4" />
             </ViewButton>
           </div>
-          <div className="flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-2 py-1.5">
-            <Search className="size-3.5 text-fg-tertiary" />
+          <div className="flex items-center rounded-md border border-hairline bg-background/60 px-2 py-1.5">
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -92,9 +92,8 @@ export default function NotebooksPage() {
           </div>
           <button
             onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
+            className="inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background transition-opacity hover:opacity-90"
           >
-            <Plus className="size-3.5" />
             New notebook
           </button>
         </>
@@ -112,15 +111,8 @@ export default function NotebooksPage() {
                     ? `/notebook/${encodeURIComponent(item.id)}`
                     : `/sources/${encodeURIComponent(item.id)}`
                 }
-                className="group flex items-center gap-2.5 rounded-card border border-hairline bg-card/50 px-3 py-2 transition-colors hover:border-hairline-strong hover:bg-card"
+                className="group flex items-center rounded-card border border-hairline bg-card/50 px-3 py-2 transition-colors hover:border-hairline-strong hover:bg-card"
               >
-                <span className="grid size-7 shrink-0 place-items-center rounded-md border border-hairline bg-background/50">
-                  {item.type === "notebook" ? (
-                    <BookOpen className="size-3.5 text-fg-secondary" />
-                  ) : (
-                    <FileText className="size-3.5 text-fg-secondary" />
-                  )}
-                </span>
                 <span className="min-w-0">
                   <span className="block truncate text-[12px] text-fg-secondary group-hover:text-foreground">
                     {item.title}
@@ -139,7 +131,7 @@ export default function NotebooksPage() {
         <div className="mb-3 flex items-center justify-between">
           <SectionHead label="Active" count={active.length} className="mb-0" />
           {isLoading && (
-            <Loader2 className="size-4 animate-spin text-fg-tertiary" />
+            <CircleNotch className="size-4 animate-spin text-fg-tertiary" />
           )}
         </div>
 
@@ -273,13 +265,6 @@ function EmptyNotebooks({
 }) {
   return (
     <GlowCard className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <span className="mb-4 grid size-11 place-items-center rounded-full border border-hairline bg-background/50">
-        {searching ? (
-          <Search className="size-5 text-fg-tertiary" />
-        ) : (
-          <BookOpen className="size-5 text-fg-tertiary" />
-        )}
-      </span>
       <p className="text-[14px] font-medium text-foreground">
         {searching ? "No notebooks match." : "No notebooks yet."}
       </p>
@@ -291,9 +276,9 @@ function EmptyNotebooks({
       {!searching && (
         <button
           onClick={onCreate}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background hover:opacity-90"
+          className="mt-4 inline-flex items-center rounded-full bg-foreground px-3.5 py-1.5 text-[12px] font-medium text-background hover:opacity-90"
         >
-          <Plus className="size-3.5" /> New notebook
+          New notebook
         </button>
       )}
     </GlowCard>

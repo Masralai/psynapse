@@ -36,7 +36,7 @@ export function ScrollReveal() {
 
   return (
     <section data-section="what-else" data-ready="true" className="relative overflow-hidden py-32">
-      <ColorField tone="violet" intensity={0.5} still />
+      <ColorField intensity={0.5} still />
       <div ref={ref} className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <ScrollScrub
           text="It can summarise. Compare. Quiz. Outline. Generate audio. And much, much more."
@@ -57,7 +57,7 @@ export function ScrollReveal() {
                     className={cn(
                       "grid size-4 shrink-0 place-items-center rounded border font-mono text-[9px] leading-none transition-colors duration-300",
                       on
-                        ? "border-violet/60 bg-violet/20 text-violet"
+                        ? "border-red/60 bg-red/20 text-amber-700"
                         : "border-hairline-strong text-transparent"
                     )}
                     aria-hidden="true"

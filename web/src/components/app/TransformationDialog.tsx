@@ -149,8 +149,7 @@ export function TransformationDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={!valid || pending}>
-              {pending && <Loader2 className="size-4 animate-spin" />}
-              {editing ? "Save" : "Create"}
+              {pending ? "Saving…" : editing ? "Save" : "Create"}
             </Button>
           </DialogFooter>
         </form>

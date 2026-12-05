@@ -38,21 +38,13 @@ export function SourceCarousel() {
         copy="Psynapse indexes each source type differently so a citation can point to the right place."
       >
         <div className="grid gap-px overflow-hidden rounded-[16px] border border-hairline bg-hairline md:grid-cols-2">
-          {SOURCES.map((source, index) => (
+          {SOURCES.map((source) => (
             <article
               key={source.type}
-              className={[
-                "bg-background/80 p-6 backdrop-blur-sm",
-                index === 0 ? "md:row-span-2 md:p-8" : "",
-              ].join(" ")}
+              className="bg-background/80 p-6 backdrop-blur-sm"
             >
               <div className="flex items-baseline justify-between gap-4">
-                <h3
-                  className={[
-                    "font-medium tracking-tight text-foreground",
-                    index === 0 ? "text-[24px]" : "text-[18px]",
-                  ].join(" ")}
-                >
+                <h3 className="text-[18px] font-medium tracking-tight text-foreground">
                   {source.type}
                 </h3>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-fg-tertiary">
@@ -60,12 +52,7 @@ export function SourceCarousel() {
                 </span>
               </div>
 
-              <p
-                className={[
-                  "mt-4 max-w-[42ch] leading-relaxed text-fg-secondary",
-                  index === 0 ? "text-[15px]" : "text-[13px]",
-                ].join(" ")}
-              >
+              <p className="mt-4 max-w-[42ch] text-[13px] leading-relaxed text-fg-secondary">
                 {source.body}
               </p>
 

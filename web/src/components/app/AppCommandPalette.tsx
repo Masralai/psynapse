@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   CommandDialog,
@@ -9,9 +8,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  CommandShortcut,
 } from "@/components/ui/command";
-import { Kbd } from "@/components/ui/kbd";
 
 interface AppCommandPaletteProps {
   open: boolean;
@@ -19,22 +16,11 @@ interface AppCommandPaletteProps {
 }
 
 /**
- * The hero interaction: ⌘/Ctrl+K. Raycast-style command list. Navigation
- * commands route; the workspace-action commands stay mock-wired for now.
+ * Command palette for navigation and workspace actions.
+ * Navigation commands route; workspace-action commands stay mock-wired for now.
  */
 export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps) {
   const router = useRouter();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        onOpenChange(!open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onOpenChange]);
 
   const go = (href: string) => {
     router.push(href);
@@ -56,9 +42,6 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
           <CommandItem onSelect={() => run(() => go("/sources"))}>Sources library</CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
             Ask &amp; Search
-            <CommandShortcut>
-              <Kbd>⌘/</Kbd>
-            </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => go("/transformations"))}>Transformations</CommandItem>
         </CommandGroup>
@@ -66,15 +49,9 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
         <CommandGroup heading="Sources">
           <CommandItem onSelect={() => run(() => go("/sources"))}>
             Add source
-            <CommandShortcut>
-              <Kbd>⌘N</Kbd>
-            </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
             Search sources
-            <CommandShortcut>
-              <Kbd>⌘F</Kbd>
-            </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Toggle source in context</CommandItem>
         </CommandGroup>
@@ -83,9 +60,6 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
           <CommandItem onSelect={() => run(() => {})}>Ask the notebook</CommandItem>
           <CommandItem onSelect={() => run(() => {})}>
             Summarise notebook
-            <CommandShortcut>
-              <Kbd>⌘⇧S</Kbd>
-            </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Generate study guide</CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Generate FAQ</CommandItem>
@@ -97,9 +71,6 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
           <CommandItem onSelect={() => run(() => {})}>Switch model</CommandItem>
           <CommandItem onSelect={() => run(() => go("/settings"))}>
             Open settings
-            <CommandShortcut>
-              <Kbd>⌘,</Kbd>
-            </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Export notebook</CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Re-index sources</CommandItem>

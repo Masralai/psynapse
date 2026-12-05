@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { FilePdf, GlobeSimple, Microphone, NotePencil, YoutubeLogo } from "@phosphor-icons/react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
-import { ColorField } from "@/components/atmosphere/ColorField";
 import { ToolStepRow } from "@/components/app/ToolStepRow";
 import { mockAnswer, mockSources } from "@/lib/mock/data";
-import { Kbd } from "@/components/ui/kbd";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
-import type { ToolStep } from "@/lib/types";
+import type { SourceType, ToolStep } from "@/lib/types";
 
 const STEPS: ToolStep[] = mockAnswer.toolSteps.map((t, i) => ({
   id: `s-${i}`,
@@ -23,6 +22,14 @@ const THREADS = [
   { title: "2027 adoption outlook" },
   { title: "Evaluating retrieval" },
 ];
+
+const SOURCE_TYPE_ICONS: Record<SourceType, typeof FilePdf> = {
+  pdf: FilePdf,
+  web: GlobeSimple,
+  youtube: YoutubeLogo,
+  audio: Microphone,
+  note: NotePencil,
+};
 
 export function ResearchChatMock() {
   const reduced = usePrefersReducedMotion();
@@ -79,7 +86,7 @@ export function ResearchChatMock() {
 
   return (
     <section data-section="agent" data-ready="true" className="relative overflow-hidden">
-      <ColorField tone="teal" />
+     
       <SectionShell
         label="Agentic answers"
         title="Meet your"
@@ -178,7 +185,6 @@ export function ResearchChatMock() {
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-hairline bg-surface-raised/60 px-3 py-2.5">
                   <span aria-hidden="true" className="font-mono text-[10px] text-fg-tertiary">&gt;</span>
                   <span className="text-[13px] text-fg-tertiary">Ask anything…</span>
-                  <Kbd className="ml-auto">⌘↵</Kbd>
                 </div>
               </div>
             </div>
@@ -195,10 +201,6 @@ export function ResearchChatMock() {
               </p>
               <div className="mt-4 flex items-center gap-1 rounded-full border border-hairline-strong bg-background/70 px-3 py-1.5">
                 <span className="text-[11px] text-fg-tertiary">Ask across sources</span>
-                <span className="ml-auto flex gap-1">
-                  <Kbd>⌘</Kbd>
-                  <Kbd>K</Kbd>
-                </span>
               </div>
             </div>
             <div className="relative overflow-hidden rounded-[16px] border border-hairline bg-ink p-5">
@@ -210,14 +212,18 @@ export function ResearchChatMock() {
                 unchecked is never retrieved.
               </p>
               <div className="mt-4 flex flex-wrap gap-1.5">
-                {mockSources.slice(0, 4).map((s) => (
-                  <span
-                    key={s.id}
-                    className="rounded-[6px] border border-hairline bg-obsidian px-2 py-1 font-mono text-[10px] text-fg-secondary"
-                  >
-                    {s.type}
-                  </span>
-                ))}
+                {mockSources.slice(0, 4).map((s) => {
+                  const Icon = SOURCE_TYPE_ICONS[s.type];
+                  return (
+                    <span
+                      key={s.id}
+                      className="inline-flex items-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian px-2 py-1 font-mono text-[10px] text-fg-secondary"
+                    >
+                      <Icon size={12} weight="regular" aria-hidden="true" />
+                      {s.type}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>

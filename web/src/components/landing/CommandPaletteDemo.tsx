@@ -6,7 +6,6 @@ import { SectionShell } from "@/components/atmosphere/SectionShell";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { BorderBeam } from "@/components/atmosphere/BorderBeam";
 import { KeyboardGraphic } from "@/components/atmosphere/KeyboardGraphic";
-import { Kbd } from "@/components/ui/kbd";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
 const DOCK: { id: string; label: string; caption: string; key: string }[] =
@@ -17,24 +16,24 @@ const DOCK: { id: string; label: string; caption: string; key: string }[] =
     { id: "settings", label: "Settings",  caption: "Set models and providers from one place", key: "1-4" },
   ];
 
-const COMMANDS: Record<string, { label: string; hint?: string }[]> = {
+const COMMANDS: Record<string, { label: string }[]> = {
   sources: [
-    { label: "Add source", hint: "⌘ N" },
-    {  label: "Search sources", hint: "⌘ F" },
+    { label: "Add source" },
+    {  label: "Search sources" },
     {  label: "Toggle source in context" },
   ],
   ask: [
-    { label: "Ask a question", hint: "⌘ ↵" },
+    { label: "Ask a question" },
     {  label: "Summarise notebook" },
     {  label: "Re-ask last question" },
   ],
   search: [
-    {  label: "Search all notebooks", hint: "⌘ ⇧ F" },
+    {  label: "Search all notebooks" },
     { label: "Search within this source" },
   ],
   settings: [
-    { label: "Switch model", hint: "⌘ M" },
-    {label: "Open settings", hint: "⌘ ," },
+    { label: "Switch model" },
+    {label: "Open settings" },
   ],
 };
 
@@ -121,7 +120,7 @@ export function CommandPaletteDemo() {
 
   return (
     <section id="features" data-section="command-palette" data-ready="true" className="relative overflow-hidden">
-      <ColorField tone="neutral" />
+      <ColorField />
       <SectionShell
         label="Command palette"
         title="Take shortcuts,"
@@ -156,7 +155,6 @@ export function CommandPaletteDemo() {
                 )}
                 <span className="ml-px inline-block h-4 w-px animate-pulse bg-coral align-middle" />
               </div>
-              <Kbd>esc</Kbd>
             </div>
 
             <div className="grid md:grid-cols-[1.1fr_1fr]">
@@ -174,11 +172,6 @@ export function CommandPaletteDemo() {
                     >
                       
                       <span className="truncate">{c.label}</span>
-                      {c.hint && (
-                        <span className="ml-auto font-mono text-[10px] text-fg-tertiary">
-                          {c.hint}
-                        </span>
-                      )}
                     </li>
                   ))}
                   {filtered.length === 0 && (
@@ -215,18 +208,6 @@ export function CommandPaletteDemo() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-                <div className="mt-auto flex items-center gap-3 border-t border-hairline pt-3 font-mono text-[10px] text-fg-tertiary">
-                  <span className="flex items-center gap-1">
-                    <Kbd>↵</Kbd> run
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Kbd>↑</Kbd>
-                    <Kbd>↓</Kbd> move
-                  </span>
-                  <span className="ml-auto flex items-center gap-1">
-                    Actions <Kbd>⌘K</Kbd>
-                  </span>
-                </div>
               </div>
             </div>
           </div>

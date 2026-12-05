@@ -43,7 +43,7 @@ export function Principles() {
       data-ready="true"
       className="relative overflow-hidden py-28"
     >
-      <ColorField tone="neutral" intensity={0.6} />
+      <ColorField intensity={0.6} />
 
       {/* the keyboard fills the section, dimly, behind the tiles */}
       <div

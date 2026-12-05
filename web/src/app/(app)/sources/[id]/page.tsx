@@ -23,9 +23,9 @@ export default function SourceDetailPage({
       <AppPage eyebrow="Collect" title="Source not found">
         <Link
           href="/sources"
-          className="inline-flex items-center gap-1.5 text-[13px] text-fg-secondary hover:text-foreground"
+          className="inline-flex items-center text-[13px] text-fg-secondary hover:text-foreground"
         >
-          <ArrowLeft className="size-4" /> Back to sources
+          Back to sources
         </Link>
       </AppPage>
     );
@@ -40,9 +40,9 @@ export default function SourceDetailPage({
       actions={
         <Link
           href="/sources"
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary hover:bg-white/5 hover:text-foreground"
+          className="inline-flex items-center rounded-md px-2 py-1.5 text-[12px] text-fg-secondary hover:bg-white/5 hover:text-foreground"
         >
-          <ArrowLeft className="size-3.5" /> All sources
+          All sources
         </Link>
       }
     >
@@ -63,9 +63,9 @@ export default function SourceDetailPage({
             href={source.origin}
             target="_blank"
             rel="noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-fg-secondary hover:text-foreground"
+            className="ml-auto inline-flex items-center text-[11px] text-fg-secondary hover:text-foreground"
           >
-            <ExternalLink className="size-3" /> Open
+            Open
           </a>
         )}
       </div>
@@ -91,8 +91,7 @@ export default function SourceDetailPage({
                 "transition-colors hover:border-hairline-strong"
               )}
             >
-              <div className="mb-1.5 flex items-center gap-2 font-mono text-[10px] text-fg-tertiary">
-                <FileText className="size-3" />
+              <div className="mb-1.5 font-mono text-[10px] text-fg-tertiary">
                 {chunk.ref}
               </div>
               <p className="text-[13px] leading-relaxed text-fg-secondary">
