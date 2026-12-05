@@ -20,7 +20,7 @@ echo "Syncing Python dependencies..."
 uv sync
 
 echo "Syncing frontend dependencies..."
-cd frontend && npm install && cd ..
+cd web && npm install && cd ..
 
 # Start API backend in background
 echo "Starting API backend (port 5055)..."
@@ -40,4 +40,4 @@ echo "  Frontend: http://localhost:3000"
 echo "  API:      http://localhost:5055"
 echo "  API Docs: http://localhost:5055/docs"
 echo ""
-cd frontend && npm run dev
+cd web && npm run dev

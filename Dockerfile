@@ -6,10 +6,10 @@
 
 # Stage 1: Frontend builder
 FROM node:22-slim AS frontend-builder
-WORKDIR /app/frontend
+WORKDIR /app/web
 
 # Copy dependency files first to leverage cache
-COPY frontend/package.json frontend/package-lock.json ./
+COPY web/package.json web/package-lock.json ./
 ARG NPM_REGISTRY=https://registry.npmjs.org/
 RUN npm config set registry ${NPM_REGISTRY} \
  && npm config set fetch-retries 5 \
@@ -24,7 +24,7 @@ RUN i=0; until npm ci; do \
     done
 
 # Copy the rest of the frontend source and build
-COPY frontend/ ./
+COPY web/ ./
 RUN npm run build
 
 # Stage 2: Backend builder
@@ -93,10 +93,10 @@ COPY . /app
 COPY --from=backend-builder /app/tiktoken-cache /app/tiktoken-cache
 
 # Copy built frontend from standalone output
-COPY --from=frontend-builder /app/frontend/.next/standalone /app/frontend/
-COPY --from=frontend-builder /app/frontend/.next/static /app/frontend/.next/static
-COPY --from=frontend-builder /app/frontend/public /app/frontend/public
-COPY --from=frontend-builder /app/frontend/start-server.js /app/frontend/start-server.js
+COPY --from=frontend-builder /app/web/.next/standalone /app/web/
+COPY --from=frontend-builder /app/web/.next/static /app/web/.next/static
+COPY --from=frontend-builder /app/web/public /app/web/public
+COPY --from=frontend-builder /app/web/start-server.js /app/web/start-server.js
 
 # Ensure uv uses the existing venv without attempting network operations
 ENV UV_NO_SYNC=1

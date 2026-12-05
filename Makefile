@@ -18,10 +18,10 @@ database:
 
 run:
 	@echo "⚠️  Warning: Starting frontend only. For full functionality, use 'make start-all'"
-	cd frontend && npm run dev
+	cd web && npm run dev
 
 frontend:
-	cd frontend && npm run dev
+	cd web && npm run dev
 
 lint:
 	uv run python -m mypy .
@@ -195,7 +195,7 @@ start-all:
 	@echo "📱 Frontend: http://localhost:3000"
 	@echo "🔗 API: http://localhost:5055"
 	@echo "📚 API Docs: http://localhost:5055/docs"
-	cd frontend && npm run dev
+	cd web && npm run dev
 
 stop-all:
 	@echo "🛑 Stopping all Psynapse services..."

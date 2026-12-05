@@ -16,12 +16,12 @@ env
 .ruff_cache
 
 # Frontend
-frontend/node_modules
-frontend/.next
-frontend/dist
-frontend/out
-frontend/.env*
-frontend/*.log
+web/node_modules
+web/.next
+web/dist
+web/out
+web/.env*
+web/*.log
 
 # Local tooling / agent working dirs (can contain full .venv + node_modules)
 .claude
