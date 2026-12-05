@@ -16,6 +16,9 @@ import {
   Download,
   RefreshCw,
   ArrowRight,
+  BookOpen,
+  Wand2,
+  Sparkles,
 } from "lucide-react";
 import {
   CommandDialog,
@@ -34,8 +37,8 @@ interface AppCommandPaletteProps {
 }
 
 /**
- * The hero interaction: ⌘/Ctrl+K. Raycast-style list + preview on the right.
- * Commands map to workspace actions (wired to mock handlers for now).
+ * The hero interaction: ⌘/Ctrl+K. Raycast-style command list. Navigation
+ * commands route; the workspace-action commands stay mock-wired for now.
  */
 export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps) {
   const router = useRouter();
@@ -51,6 +54,10 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onOpenChange]);
 
+  const go = (href: string) => {
+    router.push(href);
+    onOpenChange(false);
+  };
   const run = (fn: () => void) => {
     fn();
     onOpenChange(false);
@@ -61,14 +68,33 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
       <CommandInput placeholder="Type a command or search sources…" />
       <CommandList>
         <CommandEmpty>No results.</CommandEmpty>
+
+        <CommandGroup heading="Navigate">
+          <CommandItem onSelect={() => run(() => go("/notebooks"))}>
+            <BookOpen /> Notebooks
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => go("/sources"))}>
+            <FileText /> Sources library
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => go("/search"))}>
+            <Search /> Ask & Search
+            <CommandShortcut>
+              <Kbd>⌘/</Kbd>
+            </CommandShortcut>
+          </CommandItem>
+          <CommandItem onSelect={() => run(() => go("/transformations"))}>
+            <Wand2 /> Transformations
+          </CommandItem>
+        </CommandGroup>
+
         <CommandGroup heading="Sources">
-          <CommandItem onSelect={() => run(() => {})}>
+          <CommandItem onSelect={() => run(() => go("/sources"))}>
             <FilePlus2 /> Add source
             <CommandShortcut>
               <Kbd>⌘N</Kbd>
             </CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
+          <CommandItem onSelect={() => run(() => go("/search"))}>
             <Search /> Search sources
             <CommandShortcut>
               <Kbd>⌘F</Kbd>
@@ -78,7 +104,11 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
             <Layers /> Toggle source in context
           </CommandItem>
         </CommandGroup>
+
         <CommandGroup heading="Generate">
+          <CommandItem onSelect={() => run(() => {})}>
+            <Sparkles /> Ask the notebook
+          </CommandItem>
           <CommandItem onSelect={() => run(() => {})}>
             <FileText /> Summarise notebook
             <CommandShortcut>
@@ -98,11 +128,12 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
             <Mic /> Generate audio overview
           </CommandItem>
         </CommandGroup>
+
         <CommandGroup heading="Workspace">
           <CommandItem onSelect={() => run(() => {})}>
             <Cpu /> Switch model
           </CommandItem>
-          <CommandItem onSelect={() => run(() => router.push("/settings"))}>
+          <CommandItem onSelect={() => run(() => go("/settings"))}>
             <Settings /> Open settings
             <CommandShortcut>
               <Kbd>⌘,</Kbd>
@@ -114,7 +145,7 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
           <CommandItem onSelect={() => run(() => {})}>
             <RefreshCw /> Re-index sources
           </CommandItem>
-          <CommandItem onSelect={() => run(() => router.push("/notebook/neuro"))}>
+          <CommandItem onSelect={() => run(() => go("/notebook/neuro"))}>
             <ArrowRight /> Switch notebook
           </CommandItem>
         </CommandGroup>

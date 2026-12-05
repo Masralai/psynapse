@@ -64,7 +64,7 @@ export function NavPill() {
             <span className="hidden sm:inline">GitHub</span>
           </a>
           <Link
-            href="/notebook/demo"
+            href="/notebooks"
             className="hidden rounded-full border border-hairline-strong px-3 py-1.5 text-[13px] text-fg-secondary transition-colors hover:bg-white/5 hover:text-foreground sm:inline-flex"
           >
             Get started

@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 const PROVIDERS = ["OpenAI", "Anthropic", "Gemini", "Ollama"];
 
-export function SettingsPanel() {
+export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
   const { data } = useSettings();
   const [saved, setSaved] = useState(false);
   const [showKey, setShowKey] = useState(false);
@@ -53,14 +53,19 @@ export function SettingsPanel() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={appMotion.ui}
-      className="mx-auto max-w-2xl space-y-3 p-5"
+      className={cn(
+        "space-y-3",
+        embedded ? "mx-auto max-w-2xl" : "mx-auto max-w-2xl p-5"
+      )}
     >
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-1 text-[13px] text-fg-tertiary">
-          Everything stays on your machine. No accounts, no telemetry.
-        </p>
-      </div>
+      {!embedded && (
+        <div className="mb-5">
+          <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
+          <p className="mt-1 text-[13px] text-fg-tertiary">
+            Everything stays on your machine. No accounts, no telemetry.
+          </p>
+        </div>
+      )}
 
       <Section icon={Cpu} title="Model provider" hint="Where answers come from">
         <div className="flex flex-wrap gap-2">

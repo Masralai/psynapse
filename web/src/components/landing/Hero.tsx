@@ -64,7 +64,7 @@ export function Hero({ mockup }: HeroProps) {
         >
           <MagneticButton>
             <Link
-              href="/notebook/demo"
+              href="/notebooks"
               className="group sheen relative inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background shadow-[0_0_30px_rgba(255,255,255,0.12)] transition-opacity hover:opacity-95"
             >
               Get started

@@ -123,3 +123,123 @@ export interface Settings {
   chunkOverlap: number;
   storageLocation: string;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Library — create / update / delete payloads                        */
+/* ------------------------------------------------------------------ */
+
+export interface CreateNotebookInput {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateNotebookInput {
+  name?: string;
+  description?: string;
+  archived?: boolean;
+}
+
+export interface NotebookDeletePreview {
+  notebookId: string;
+  notebookName: string;
+  noteCount: number;
+  exclusiveSourceCount: number;
+  sharedSourceCount: number;
+}
+
+export interface RecentlyViewed {
+  type: "notebook" | "source";
+  id: string;
+  title: string;
+  lastViewedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Search                                                            */
+/* ------------------------------------------------------------------ */
+
+export type SearchMode = "text" | "vector";
+
+export interface SearchRequest {
+  query: string;
+  type: SearchMode;
+  limit: number;
+  searchSources: boolean;
+  searchNotes: boolean;
+  minimumScore: number;
+  /** Restrict to these notebooks; empty/omitted searches everything. */
+  notebookIds?: string[];
+}
+
+export interface SearchResult {
+  id: string;
+  title: string;
+  parentId?: string;
+  /** Blended relevance 0..1, shown in mono. */
+  finalScore: number;
+  matches?: string[];
+  similarity?: number;
+  created?: string;
+  updated?: string;
+}
+
+export interface SearchResponse {
+  results: SearchResult[];
+  totalCount: number;
+  searchType: SearchMode;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Ask — streaming, multi-model grounded answers                      */
+/* ------------------------------------------------------------------ */
+
+export interface AskModels {
+  strategy: string;
+  answer: string;
+  finalAnswer: string;
+}
+
+export interface StrategyData {
+  reasoning: string;
+  searches: { term: string; instructions: string }[];
+}
+
+export interface AskStreamEvent {
+  type: "strategy" | "answer" | "final_answer" | "complete" | "error";
+  reasoning?: string;
+  searches?: { term: string; instructions: string }[];
+  content?: string;
+  finalAnswer?: string;
+  message?: string;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Transformations — reusable prompts over a source                   */
+/* ------------------------------------------------------------------ */
+
+export interface Transformation {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  prompt: string;
+  applyDefault: boolean;
+  modelId: string | null;
+  created: string;
+  updated: string;
+}
+
+export interface TransformationInput {
+  name: string;
+  title: string;
+  description: string;
+  prompt: string;
+  applyDefault?: boolean;
+  modelId?: string | null;
+}
+
+export interface TransformationRunResult {
+  output: string;
+  transformationId: string;
+  modelId: string | null;
+}

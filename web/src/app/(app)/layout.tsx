@@ -1,7 +1,16 @@
+import { AppSidebar } from "@/components/app/AppSidebar";
+
 export default function AppGroupLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <div className="h-screen overflow-hidden bg-background">{children}</div>;
+  return (
+    <div className="flex h-screen overflow-hidden bg-background">
+      <AppSidebar />
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {children}
+      </main>
+    </div>
+  );
 }

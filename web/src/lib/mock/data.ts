@@ -6,8 +6,10 @@ import type {
   Notebook,
   Note,
   Output,
+  RecentlyViewed,
   Settings,
   Source,
+  Transformation,
 } from "@/lib/types";
 
 export const mockNotebooks: Notebook[] = [
@@ -331,7 +333,100 @@ export const mockSettings: Settings = {
   storageLocation: "~/.psynapse/data",
 };
 
+export const mockRecentlyViewed: RecentlyViewed[] = [
+  {
+    type: "notebook",
+    id: "demo",
+    title: "Q3 Strategy Review",
+    lastViewedAt: "2026-11-28T16:40:00Z",
+  },
+  {
+    type: "source",
+    id: "s-2",
+    title: "Gartner: RAG adoption outlook",
+    lastViewedAt: "2026-11-28T15:10:00Z",
+  },
+  {
+    type: "notebook",
+    id: "neuro",
+    title: "Neuroscience Reading",
+    lastViewedAt: "2026-11-21T11:05:00Z",
+  },
+  {
+    type: "source",
+    id: "s-3",
+    title: "Keynote: Building trustworthy AI",
+    lastViewedAt: "2026-11-20T09:30:00Z",
+  },
+];
+
+export const mockTransformations: Transformation[] = [
+  {
+    id: "t-summary",
+    name: "summary",
+    title: "Summarise",
+    description: "A tight executive summary of the source.",
+    prompt:
+      "Summarise the key claims, evidence and conclusions in 5 bullet points. Keep every number verbatim.",
+    applyDefault: true,
+    modelId: null,
+    created: "2026-10-01T09:00:00Z",
+    updated: "2026-11-02T10:00:00Z",
+  },
+  {
+    id: "t-keypoints",
+    name: "key_points",
+    title: "Key points",
+    description: "Extract the load-bearing facts only.",
+    prompt:
+      "List the load-bearing facts and figures. For each, note the section it came from.",
+    applyDefault: false,
+    modelId: "gpt-4o",
+    created: "2026-10-03T09:00:00Z",
+    updated: "2026-10-28T10:00:00Z",
+  },
+  {
+    id: "t-critique",
+    name: "critique",
+    title: "Critique",
+    description: "Stress-test the argument and surface gaps.",
+    prompt:
+      "Critique the argument: name its assumptions, the weakest evidence, and what would falsify it.",
+    applyDefault: false,
+    modelId: null,
+    created: "2026-10-05T09:00:00Z",
+    updated: "2026-10-26T10:00:00Z",
+  },
+];
+
+/** Synthetic search corpus shared by the mock search adapter. */
+export interface MockSearchDoc {
+  id: string;
+  title: string;
+  kind: "source" | "note";
+  body: string;
+  notebookId: string;
+}
+
+export const mockSearchCorpus: MockSearchDoc[] = [
+  ...mockSources.map((s) => ({
+    id: s.id,
+    title: s.title,
+    kind: "source" as const,
+    body: s.origin ?? s.title,
+    notebookId: s.notebookId,
+  })),
+  ...mockNotes.map((n) => ({
+    id: n.id,
+    title: n.title,
+    kind: "note" as const,
+    body: n.title,
+    notebookId: n.notebookId,
+  })),
+];
+
 /** Per-source chunk index used by the SourceViewer. */
 export function chunksForSource(sourceId: string): Chunk[] {
   return mockChunks.filter((c) => c.sourceId === sourceId);
 }
+
