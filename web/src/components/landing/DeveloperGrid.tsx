@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { DrawInSVG, DrawStroke } from "@/components/motion/DrawInSVG";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +66,7 @@ export function DeveloperGrid() {
             <span className="font-mono text-[10px] tracking-[0.14em] text-fg-tertiary">
               FIG_01
             </span>
-            <ArrowUpRight className="size-3.5 text-fg-tertiary" />
+            
           </div>
 
           <div className="grid items-center gap-8 px-6 pb-14 pt-14 lg:grid-cols-[1fr_1fr]">
@@ -88,7 +87,7 @@ export function DeveloperGrid() {
                 className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] text-foreground underline-offset-4 hover:underline"
               >
                 Read the docs
-                <ArrowUpRight className="size-3" />
+               
               </a>
             </div>
           </div>
@@ -118,7 +117,7 @@ export function DeveloperGrid() {
                 <span className="font-mono text-[10px] tracking-[0.14em] text-fg-tertiary">
                   {c.fig}
                 </span>
-                <ArrowUpRight className="size-3.5 text-fg-tertiary" />
+                
               </div>
 
               <Isometric
@@ -142,7 +141,7 @@ export function DeveloperGrid() {
             className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ash transition-colors hover:text-foreground"
           >
             Get started
-            <ArrowUpRight className="size-3" />
+            
           </a>
         </div>
       </div>

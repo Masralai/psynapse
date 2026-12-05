@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Github, ArrowRight } from "lucide-react";
 import { Particles } from "@/components/atmosphere/Particles";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import { duration, ease } from "@/lib/motion";
@@ -60,25 +59,13 @@ export function Hero({ mockup }: HeroProps) {
               href="/notebooks"
               className="inline-flex h-9 items-center gap-2 rounded-[10px] bg-mist px-4 text-[13px] font-medium text-iron shadow-[0_7px_3px_rgba(0,0,0,0.03),0_4px_4px_rgba(0,0,0,0.25)] transition-colors hover:bg-white"
             >
-              <Github className="size-4" />
-              Get started
+              Open notebooks
             </Link>
           </MagneticButton>
 
-          <div className="space-y-0.5 font-mono text-[10px] leading-relaxed text-fg-tertiary">
-            <p>Open source · MIT · self-hosted</p>
-            <p>Run with docker compose</p>
-          </div>
+          
 
-          <a
-            href="https://github.com/masralai/psynapse"
-            target="_blank"
-            rel="noreferrer"
-            className="group mt-1 inline-flex items-center gap-1.5 rounded-full border border-coral/40 bg-coral/[0.06] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-coral transition-colors hover:border-coral/70"
-          >
-            Star PSYNAPSE on GitHub
-            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
-          </a>
+          
         </motion.div>
       </div>
 

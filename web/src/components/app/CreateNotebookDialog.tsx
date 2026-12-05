@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -107,10 +106,7 @@ export function CreateNotebookDialog({
               type="submit"
               disabled={!name.trim() || createNotebook.isPending}
             >
-              {createNotebook.isPending && (
-                <Loader2 className="size-4 animate-spin" />
-              )}
-              Create notebook
+              {createNotebook.isPending ? "Creating…" : "Create notebook"}
             </Button>
           </DialogFooter>
         </form>

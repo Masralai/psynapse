@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
 import type { ToolStep } from "@/lib/types";
 import { appMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";

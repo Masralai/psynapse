@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { ScrollScrub } from "@/components/motion/ScrollScrub";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -47,7 +46,7 @@ export function ScrollReveal() {
         {/* notes panel that ticks as the statement brightens */}
         <div className="relative overflow-hidden rounded-panel border border-hairline bg-card/70 p-5 glass-top">
           <div className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wide text-fg-tertiary">
-            <span className="size-1.5 rounded-full bg-violet" /> Studio notes
+            Studio notes
           </div>
           <ul className="space-y-2">
             {TASKS.map((t, i) => {
@@ -56,13 +55,14 @@ export function ScrollReveal() {
                 <li key={t} className="flex items-center gap-2.5">
                   <span
                     className={cn(
-                      "grid size-4 shrink-0 place-items-center rounded border transition-colors duration-300",
+                      "grid size-4 shrink-0 place-items-center rounded border font-mono text-[9px] leading-none transition-colors duration-300",
                       on
                         ? "border-violet/60 bg-violet/20 text-violet"
                         : "border-hairline-strong text-transparent"
                     )}
+                    aria-hidden="true"
                   >
-                    <Check className="size-2.5" />
+                    ✓
                   </span>
                   <span
                     className={cn(

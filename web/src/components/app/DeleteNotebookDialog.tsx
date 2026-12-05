@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,7 +29,6 @@ export function DeleteNotebookDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2">
-            <Trash2 className="size-4 text-destructive" />
             Delete notebook
           </AlertDialogTitle>
           <AlertDialogDescription>
@@ -52,10 +50,7 @@ export function DeleteNotebookDialog({
               onOpenChange(false);
             }}
           >
-            {deleteNotebook.isPending && (
-              <Loader2 className="size-4 animate-spin" />
-            )}
-            Delete
+            {deleteNotebook.isPending ? "Deleting…" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

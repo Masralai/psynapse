@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Command } from "lucide-react";
 import { Kbd } from "@/components/ui/kbd";
 import { useWorkspaceStore } from "@/lib/stores/workspace-store";
 import { cn } from "@/lib/utils";
@@ -16,12 +15,12 @@ export function AppTopBar({ notebookName, onOpenPalette }: AppTopBarProps) {
   const toggleLeft = useWorkspaceStore((s) => s.toggleLeft);
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline bg-surface-raised/40 px-3 backdrop-blur">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-hairline bg-surface-raised/55 px-3 backdrop-blur-xl">
       <Link
         href="/notebooks"
         className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-fg-tertiary transition-colors hover:bg-white/5 hover:text-foreground"
       >
-        <ArrowLeft className="size-3.5" />
+        <span aria-hidden="true" className="font-mono text-[11px]">←</span>
         <span className="hidden sm:inline">Notebooks</span>
       </Link>
 
@@ -50,8 +49,8 @@ export function AppTopBar({ notebookName, onOpenPalette }: AppTopBarProps) {
         onClick={onOpenPalette}
         className="ml-auto flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-2.5 py-1.5 text-[12px] text-fg-tertiary transition-colors hover:text-foreground"
       >
-        <Command className="size-3.5" />
-        <span className="hidden sm:inline">Search & actions</span>
+        <span className="font-mono text-[10px] text-fg-tertiary">⌘</span>
+        <span className="hidden sm:inline">Search &amp; actions</span>
         <Kbd>⌘K</Kbd>
       </button>
     </header>

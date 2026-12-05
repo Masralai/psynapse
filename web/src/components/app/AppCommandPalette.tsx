@@ -3,24 +3,6 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  FilePlus2,
-  Search,
-  FileText,
-  ListChecks,
-  HelpCircle,
-  Clock,
-  Mic,
-  Layers,
-  Cpu,
-  Settings,
-  Download,
-  RefreshCw,
-  ArrowRight,
-  BookOpen,
-  Wand2,
-  Sparkles,
-} from "lucide-react";
-import {
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -70,84 +52,58 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
         <CommandEmpty>No results.</CommandEmpty>
 
         <CommandGroup heading="Navigate">
-          <CommandItem onSelect={() => run(() => go("/notebooks"))}>
-            <BookOpen /> Notebooks
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => go("/sources"))}>
-            <FileText /> Sources library
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => go("/notebooks"))}>Notebooks</CommandItem>
+          <CommandItem onSelect={() => run(() => go("/sources"))}>Sources library</CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
-            <Search /> Ask & Search
+            Ask &amp; Search
             <CommandShortcut>
               <Kbd>⌘/</Kbd>
             </CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => run(() => go("/transformations"))}>
-            <Wand2 /> Transformations
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => go("/transformations"))}>Transformations</CommandItem>
         </CommandGroup>
 
         <CommandGroup heading="Sources">
           <CommandItem onSelect={() => run(() => go("/sources"))}>
-            <FilePlus2 /> Add source
+            Add source
             <CommandShortcut>
               <Kbd>⌘N</Kbd>
             </CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
-            <Search /> Search sources
+            Search sources
             <CommandShortcut>
               <Kbd>⌘F</Kbd>
             </CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <Layers /> Toggle source in context
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Toggle source in context</CommandItem>
         </CommandGroup>
 
         <CommandGroup heading="Generate">
+          <CommandItem onSelect={() => run(() => {})}>Ask the notebook</CommandItem>
           <CommandItem onSelect={() => run(() => {})}>
-            <Sparkles /> Ask the notebook
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <FileText /> Summarise notebook
+            Summarise notebook
             <CommandShortcut>
               <Kbd>⌘⇧S</Kbd>
             </CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <ListChecks /> Generate study guide
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <HelpCircle /> Generate FAQ
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <Clock /> Generate timeline
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <Mic /> Generate audio overview
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Generate study guide</CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Generate FAQ</CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Generate timeline</CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Generate audio overview</CommandItem>
         </CommandGroup>
 
         <CommandGroup heading="Workspace">
-          <CommandItem onSelect={() => run(() => {})}>
-            <Cpu /> Switch model
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Switch model</CommandItem>
           <CommandItem onSelect={() => run(() => go("/settings"))}>
-            <Settings /> Open settings
+            Open settings
             <CommandShortcut>
               <Kbd>⌘,</Kbd>
             </CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <Download /> Export notebook
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => {})}>
-            <RefreshCw /> Re-index sources
-          </CommandItem>
-          <CommandItem onSelect={() => run(() => go("/notebook/neuro"))}>
-            <ArrowRight /> Switch notebook
-          </CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Export notebook</CommandItem>
+          <CommandItem onSelect={() => run(() => {})}>Re-index sources</CommandItem>
+          <CommandItem onSelect={() => run(() => go("/notebook/neuro"))}>Switch notebook</CommandItem>
         </CommandGroup>
       </CommandList>
     </CommandDialog>

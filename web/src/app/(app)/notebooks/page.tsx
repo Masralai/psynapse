@@ -2,15 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  LayoutGrid,
-  List,
-  Plus,
-  Search,
-  BookOpen,
-  FileText,
-  Loader2,
-} from "lucide-react";
 import type { Notebook } from "@/lib/types";
 import { AppPage } from "@/components/app/AppPage";
 import { NotebookCard, NotebookRow } from "@/components/app/NotebookCard";

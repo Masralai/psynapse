@@ -1,13 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ChevronDown,
-  Lightbulb,
-  Loader2,
-  CheckCircle2,
-  Sparkles,
-} from "lucide-react";
 import type { StrategyData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 

@@ -1,15 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  FileText,
-  Search,
-  Wand2,
-  Settings,
-  type LucideIcon,
-} from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -20,40 +13,38 @@ import { cn } from "@/lib/utils";
 interface NavItem {
   label: string;
   href: string;
-  icon: LucideIcon;
+  short: string;
 }
 
 const NAV: NavItem[] = [
-  { label: "Notebooks", href: "/notebooks", icon: BookOpen },
-  { label: "Sources", href: "/sources", icon: FileText },
-  { label: "Ask & Search", href: "/search", icon: Search },
-  { label: "Transformations", href: "/transformations", icon: Wand2 },
+  { label: "Notebooks", href: "/notebooks", short: "NB" },
+  { label: "Sources", href: "/sources", short: "SRC" },
+  { label: "Ask & Search", href: "/search", short: "ASK" },
+  { label: "Transformations", href: "/transformations", short: "TRN" },
 ];
 
-/**
- * The persistent icon rail for the app shell. Active state is neutral
- * (a raised pill); coral stays reserved for the brand mark and citations.
- */
 export function AppSidebar() {
   const pathname = usePathname();
 
   return (
     <nav
       aria-label="Primary"
-      className="flex h-full w-14 shrink-0 flex-col items-center border-r border-hairline bg-surface-raised/40 py-3 backdrop-blur"
+      className="flex h-full w-[72px] shrink-0 flex-col items-center border-r border-hairline bg-surface-raised/55 py-3 backdrop-blur-xl"
     >
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link
-            href="/"
-            aria-label="PSYNAPSE home"
-            className="mb-3 grid size-8 place-items-center rounded-md bg-coral/15 text-[12px] font-bold text-coral transition-colors hover:bg-coral/25"
-          >
-            P
-          </Link>
-        </TooltipTrigger>
-        <TooltipContent side="right">PSYNAPSE</TooltipContent>
-      </Tooltip>
+      <Link
+        href="/"
+        aria-label="PSYNAPSE home"
+        className="mb-4 flex items-center justify-center px-1 transition-opacity hover:opacity-90"
+      >
+        <Image
+          src="/logo.png"
+          alt="PSYNAPSE"
+          width={28}
+          height={30}
+          priority
+          className="h-7 w-auto"
+        />
+      </Link>
 
       <div className="flex flex-1 flex-col items-center gap-1">
         {NAV.map((item) => {
@@ -67,19 +58,15 @@ export function AppSidebar() {
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative grid size-9 place-items-center rounded-md transition-colors",
+                    "relative flex w-12 flex-col items-center gap-1 rounded-md px-1 py-2 transition-colors",
                     active
                       ? "bg-white/[0.06] text-foreground"
                       : "text-fg-tertiary hover:bg-white/[0.03] hover:text-foreground"
                   )}
                 >
-                  {active && (
-                    <span
-                      aria-hidden
-                      className="absolute -left-[9px] h-5 w-[2px] rounded-full bg-foreground/60"
-                    />
-                  )}
-                  <item.icon className="size-4" />
+                  {active && <span aria-hidden className="absolute -left-[1px] top-2 h-5 w-[2px] bg-foreground/60" />}
+                  <span className="font-mono text-[9px] tracking-[0.08em]">{item.short}</span>
+                  <span className="text-[9px] leading-none text-current/80">{item.label.split(" ")[0]}</span>
                 </Link>
               </TooltipTrigger>
               <TooltipContent side="right">{item.label}</TooltipContent>
@@ -95,13 +82,14 @@ export function AppSidebar() {
             aria-label="Settings"
             aria-current={pathname?.startsWith("/settings") ? "page" : undefined}
             className={cn(
-              "grid size-9 place-items-center rounded-md transition-colors",
+              "flex w-12 flex-col items-center gap-1 rounded-md px-1 py-2 transition-colors",
               pathname?.startsWith("/settings")
                 ? "bg-white/[0.06] text-foreground"
                 : "text-fg-tertiary hover:bg-white/[0.03] hover:text-foreground"
             )}
           >
-            <Settings className="size-4" />
+            <span className="font-mono text-[9px] tracking-[0.08em]">SET</span>
+            <span className="text-[9px] leading-none text-current/80">Settings</span>
           </Link>
         </TooltipTrigger>
         <TooltipContent side="right">Settings</TooltipContent>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Github } from "lucide-react";
 import { MagneticButton } from "@/components/motion/MagneticButton";
 
 export function FinalCTA() {
@@ -57,7 +56,6 @@ export function FinalCTA() {
               rel="noreferrer"
               className="inline-flex h-9 items-center gap-2 rounded-[8px] bg-mist px-4 text-[13px] font-medium text-iron transition-colors hover:bg-white"
             >
-              <Github className="size-4" />
               Clone the repo
             </a>
           </MagneticButton>
@@ -67,13 +65,9 @@ export function FinalCTA() {
             <button
               onClick={copy}
               aria-label="Copy clone command"
-              className="shrink-0 text-fg-tertiary hover:text-foreground"
+              className="shrink-0 font-mono text-[10px] text-fg-tertiary hover:text-foreground"
             >
-              {copied ? (
-                <Check className="size-3.5 text-ok" />
-              ) : (
-                <Copy className="size-3.5" />
-              )}
+              {copied ? "copied" : "copy"}
             </button>
           </div>
         </div>

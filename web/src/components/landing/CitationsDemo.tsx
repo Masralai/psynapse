@@ -128,7 +128,7 @@ export function CitationsDemo() {
           {/* measurement wrapper keeps svg + columns in one coordinate space */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-2 font-mono text-[11px] text-fg-tertiary">
-              <span className="size-1.5 rounded-full bg-info" />
+              <span className="font-mono text-[10px] text-info">[trace]</span>
               {revealed}/{SENTENCES.length} sentences traced
             </div>
             

@@ -17,7 +17,6 @@ import {
   useSettings,
   useSources,
 } from "@/lib/hooks/use-workspace";
-import { Loader2 } from "lucide-react";
 
 export default function NotebookPage({
   params,
@@ -72,7 +71,7 @@ export default function NotebookPage({
             >
               {isLoading ? (
                 <div className="grid h-full place-items-center">
-                  <Loader2 className="size-4 animate-spin text-fg-tertiary" />
+                  <span className="font-mono text-[11px] text-fg-tertiary">Loading…</span>
                 </div>
               ) : (
                 <SourcesPane sources={sources} onClose={toggleLeft} />

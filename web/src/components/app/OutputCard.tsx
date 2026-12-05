@@ -1,35 +1,23 @@
 "use client";
 
-import {
-  FileText,
-  ListChecks,
-  HelpCircle,
-  Clock,
-  AudioLines,
-  type LucideIcon,
-} from "lucide-react";
 import type { Output, OutputKind } from "@/lib/types";
 import { GlowCard } from "@/components/common/GlowCard";
-import { cn } from "@/lib/utils";
 
-const KIND: Record<
-  OutputKind,
-  { icon: LucideIcon; glow: "coral" | "blue" | "green" | "amber" | "violet"; verb: string }
-> = {
-  summary: { icon: FileText, glow: "coral", verb: "Summarise" },
-  study: { icon: ListChecks, glow: "blue", verb: "Study guide" },
-  faq: { icon: HelpCircle, glow: "green", verb: "FAQ" },
-  timeline: { icon: Clock, glow: "amber", verb: "Timeline" },
-  audio: { icon: AudioLines, glow: "violet", verb: "Audio" },
+const KIND: Record<OutputKind, { label: string; glow: "coral" | "blue" | "green" | "amber" | "violet"; verb: string }> = {
+  summary: { label: "SUM", glow: "coral", verb: "Summarise" },
+  study: { label: "STU", glow: "blue", verb: "Study guide" },
+  faq: { label: "FAQ", glow: "green", verb: "FAQ" },
+  timeline: { label: "TLN", glow: "amber", verb: "Timeline" },
+  audio: { label: "AUD", glow: "violet", verb: "Audio" },
 };
 
 export function OutputCard({ output }: { output: Output }) {
-  const { icon: Icon, glow } = KIND[output.kind];
+  const { label, glow } = KIND[output.kind];
   return (
     <GlowCard glow={glow} className="cursor-pointer p-3">
       <div className="flex items-center gap-2">
-        <span className="grid size-7 place-items-center rounded-md border border-hairline bg-background/50">
-          <Icon className="size-3.5 text-fg-secondary" />
+        <span className="grid size-7 place-items-center rounded-md border border-hairline bg-background/50 font-mono text-[8px] tracking-[0.08em] text-fg-secondary">
+          {label}
         </span>
         <span className="text-[13px] font-medium text-foreground">
           {output.title}
@@ -49,10 +37,10 @@ export function OutputCard({ output }: { output: Output }) {
 }
 
 export function OutputKindChip({ kind }: { kind: OutputKind }) {
-  const { icon: Icon, verb } = KIND[kind];
+  const { label, verb } = KIND[kind];
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-hairline px-2 py-0.5 text-[11px] text-fg-secondary">
-      <Icon className={cn("size-3")} />
+    <span className="inline-flex items-center gap-1 rounded-md border border-hairline px-2 py-0.5 text-[11px] text-fg-secondary">
+      <span className="font-mono text-[9px] tracking-wide text-fg-tertiary">{label}</span>
       {verb}
     </span>
   );

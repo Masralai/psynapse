@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { MessageSquare, Plug, Command, Plus } from "lucide-react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { ToolStepRow } from "@/components/app/ToolStepRow";
@@ -95,10 +94,10 @@ export function ResearchChatMock() {
             className="overflow-hidden rounded-panel border border-hairline bg-background shadow-pop"
           >
             <div className="flex items-center gap-2 border-b border-hairline bg-surface-raised/70 px-4 py-2.5">
-              <div className="flex gap-1.5">
-                <span className="size-2.5 rounded-full bg-white/10" />
-                <span className="size-2.5 rounded-full bg-white/10" />
-                <span className="size-2.5 rounded-full bg-white/10" />
+              <div className="flex gap-1.5" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
               </div>
               <span className="ml-3 font-mono text-[11px] text-fg-tertiary">
                 psynapse — agent
@@ -109,7 +108,7 @@ export function ResearchChatMock() {
               {/* chat list */}
               <div className="hidden border-r border-hairline p-2 sm:block">
                 <button className="mb-2 flex w-full items-center gap-1.5 rounded-md border border-hairline px-2 py-1.5 text-[11px] text-fg-secondary">
-                  <Plus className="size-3.5 text-coral" /> New thread
+                  <span aria-hidden="true">+</span> New thread
                 </button>
                 {THREADS.map((t) => (
                   <div
@@ -119,7 +118,6 @@ export function ResearchChatMock() {
                       (t.active ? "bg-white/[0.06] text-foreground" : "text-fg-tertiary")
                     }
                   >
-                    <MessageSquare className="size-3" />
                     <span className="truncate">{t.title}</span>
                   </div>
                 ))}
@@ -178,7 +176,7 @@ export function ResearchChatMock() {
                 )}
 
                 <div className="mt-4 flex items-center gap-2 rounded-lg border border-hairline bg-surface-raised/60 px-3 py-2.5">
-                  <MessageSquare className="size-4 text-coral" />
+                  <span aria-hidden="true" className="font-mono text-[10px] text-fg-tertiary">&gt;</span>
                   <span className="text-[13px] text-fg-tertiary">Ask anything…</span>
                   <Kbd className="ml-auto">⌘↵</Kbd>
                 </div>
@@ -189,8 +187,8 @@ export function ResearchChatMock() {
           {/* two smaller cards */}
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="relative overflow-hidden rounded-card border border-hairline bg-card/60 p-5 glass-top">
-              <div className="mb-2 flex items-center gap-2 text-[13px] font-medium">
-                <Command className="size-4 text-fg-secondary" /> Quick ask
+              <div className="mb-2 text-[13px] font-medium">
+                Quick ask
               </div>
               <p className="text-[12px] text-fg-tertiary">
                 Summon a hotkey overlay from anywhere.
@@ -204,8 +202,8 @@ export function ResearchChatMock() {
               </div>
             </div>
             <div className="relative overflow-hidden rounded-[16px] border border-hairline bg-ink p-5">
-              <div className="mb-2 flex items-center gap-2 text-[13px] font-medium">
-                <Plug className="size-4 text-fg-secondary" /> Context control
+              <div className="mb-2 text-[13px] font-medium">
+                Context control
               </div>
               <p className="text-[12px] leading-relaxed text-fg-tertiary">
                 Pick exactly which sources the answer may draw on. Anything

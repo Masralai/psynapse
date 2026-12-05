@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, MessageSquare, Plus, PanelLeft, ChevronDown } from "lucide-react";
 import { mockAnswer, mockChunks, mockSources } from "@/lib/mock/data";
 import { SourceIcon } from "@/components/app/SourceIcon";
 import { StatusDot } from "@/components/app/StatusDot";
@@ -131,22 +130,20 @@ export function ProductMockup({
     >
       {/* window chrome */}
       <div className="flex items-center gap-2 border-b border-hairline bg-surface-raised/70 px-4 py-2.5">
-        <div className="flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-white/10" />
-          <span className="size-2.5 rounded-full bg-white/10" />
-          <span className="size-2.5 rounded-full bg-white/10" />
+        <div className="flex gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
+          <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
+          <span className="h-2.5 w-2.5 rounded-[3px] border border-hairline bg-white/[0.04]" />
         </div>
         <div className="ml-3 flex items-center gap-1.5 text-[11px] text-fg-tertiary">
-          <PanelLeft className="size-3" />
           Q3 Strategy Review
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className=" hidden items-center gap-1 rounded-md border border-hairline bg-background/60 px-2 py-0.5 text-[10px] text-fg-tertiary sm:flex">
-            gpt-4o <ChevronDown className="size-2.5" />
+            gpt-4o <span aria-hidden="true" className="text-[9px]">▾</span>
           </span>
           <span className="flex items-center gap-1.5 rounded-md border border-hairline bg-background/60 px-2 py-0.5 text-[11px] text-fg-tertiary">
-            <Search className="size-3" />
-            <span className="hidden sm:inline">Search</span>
+            <span className="hidden font-mono text-[10px] sm:inline">Search</span>
             <Kbd>⌘K</Kbd>
           </span>
         </div>
@@ -170,8 +167,8 @@ export function ProductMockup({
               </li>
             ))}
           </ul>
-          <button className="mt-1 flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-coral">
-            <Plus className="size-3.5" /> Add source
+          <button className="mt-1 flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary transition-colors hover:bg-white/[0.03] hover:text-foreground">
+            + Add source
           </button>
         </div>
 
@@ -195,11 +192,14 @@ export function ProductMockup({
               >
                 <span className="grid size-4 place-items-center">
                   <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     transition={appMotion.ui}
-                    className="size-1.5 rounded-full bg-[var(--ok)]"
-                  />
+                    className="font-mono text-[9px] leading-none text-[var(--ok)]"
+                    aria-hidden="true"
+                  >
+                    ok
+                  </motion.span>
                 </span>
                 {s.label}
                 {s.badge && (
@@ -208,7 +208,7 @@ export function ProductMockup({
                   </span>
                 )}
                 {i === stepCount - 1 && phase === "tools" && (
-                  <span className="ml-1 size-1.5 animate-pulse rounded-full bg-coral" />
+                  <span className="ml-1 animate-pulse font-mono text-[9px] text-fg-tertiary" aria-hidden="true">…</span>
                 )}
               </div>
             ))}
@@ -246,7 +246,7 @@ export function ProductMockup({
           )}
 
           <div className="mt-3 flex items-center gap-2 rounded-lg border border-hairline bg-surface-raised/60 px-3 py-2">
-            <MessageSquare className="size-3.5 text-coral" />
+            <span aria-hidden="true" className="font-mono text-[10px] text-fg-tertiary">&gt;</span>
             <span className="text-[12px] text-fg-tertiary">Ask a follow-up…</span>
             <Kbd className="ml-auto">⏎</Kbd>
           </div>
@@ -293,7 +293,7 @@ export function ProductMockup({
       {/* status bar */}
       <div className="flex items-center gap-3 border-t border-hairline bg-surface-raised/60 px-4 py-1.5 font-mono text-[9px] text-fg-tertiary">
         <span className="flex items-center gap-1">
-          <span className="size-1.5 rounded-full bg-[var(--ok)]" />
+          <span className="font-mono text-[9px] text-[var(--ok)]">[ok]</span>
           indexed
         </span>
         <span>147 chunks</span>

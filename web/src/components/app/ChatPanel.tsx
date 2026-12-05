@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUp, MessageSquare, StopCircle } from "lucide-react";
 import type { ChatMessage } from "@/lib/types";
 import { useChat } from "@/lib/hooks/use-chat";
 import { ToolStepRow } from "./ToolStepRow";
@@ -64,7 +63,7 @@ export function ChatPanel({ notebookId }: { notebookId: string }) {
       <div className="border-t border-hairline p-3 sm:px-8 sm:py-4">
         <div className="reading mx-auto">
           <div className="flex items-end gap-2 rounded-xl border border-hairline bg-surface-raised/60 p-2 focus-within:border-hairline-strong">
-            <MessageSquare className="mb-1.5 ml-1 size-4 shrink-0 text-coral" />
+            <span aria-hidden="true" className="mb-1.5 ml-1 shrink-0 font-mono text-[10px] text-fg-tertiary">&gt;</span>
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -84,16 +83,16 @@ export function ChatPanel({ notebookId }: { notebookId: string }) {
                 className="grid size-8 place-items-center rounded-lg bg-white/10 text-foreground hover:bg-white/15"
                 aria-label="Stop generating"
               >
-                <StopCircle className="size-4" />
+                <span className="font-mono text-[10px]">Stop</span>
               </button>
             ) : (
               <button
                 onClick={submit}
                 disabled={!input.trim()}
-                className="grid size-8 place-items-center rounded-lg bg-foreground text-background transition-opacity disabled:opacity-30"
+                className="grid size-8 place-items-center rounded-lg bg-foreground px-2 text-background transition-opacity disabled:opacity-30"
                 aria-label="Send"
               >
-                <ArrowUp className="size-4" />
+                <span className="font-mono text-[11px]">Ask</span>
               </button>
             )}
           </div>

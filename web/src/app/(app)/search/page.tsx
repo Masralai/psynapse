@@ -1,15 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Search,
-  Send,
-  StopCircle,
-  Sparkles,
-  FileText,
-  StickyNote,
-  Loader2,
-} from "lucide-react";
 import type { SearchMode } from "@/lib/types";
 import { AppPage } from "@/components/app/AppPage";
 import { PillTabs } from "@/components/common/PillTabs";

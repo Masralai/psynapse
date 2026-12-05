@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Copy, Terminal } from "lucide-react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { Kbd } from "@/components/ui/kbd";
@@ -112,13 +111,13 @@ function TerminalBlock() {
   return (
     <div className="mt-4 overflow-hidden rounded-lg border border-hairline bg-background">
       <div className="flex items-center gap-2 border-b border-hairline px-3 py-2">
-        <Terminal className="size-3.5 text-fg-tertiary" />
+        
         <span className="font-mono text-[11px] text-fg-tertiary">bash</span>
         <button
           onClick={copy}
           className="ml-auto inline-flex items-center gap-1 rounded-md border border-hairline px-2 py-1 font-mono text-[10px] text-fg-tertiary hover:text-foreground"
         >
-          {copied ? <Check className="size-3 text-[var(--ok)]" /> : <Copy className="size-3" />}
+        
           {copied ? "copied" : "copy"}
         </button>
       </div>
@@ -133,7 +132,7 @@ function TerminalBlock() {
         </div>
         {OUTPUT.slice(0, outLines).map((l) => (
           <div key={l} className="flex items-center gap-2 text-[12px] text-fg-tertiary">
-            <Check className="size-3 text-[var(--ok)]" />
+            
             {l}
           </div>
         ))}

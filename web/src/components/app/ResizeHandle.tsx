@@ -36,7 +36,7 @@ export function ResizeHandle({ side }: { side: "left" | "right" }) {
       onPointerDown={onPointerDown}
       className="group relative z-10 w-px shrink-0 cursor-col-resize bg-hairline before:absolute before:inset-y-0 before:-left-1 before:w-2.5 before:content-['']"
     >
-      <span className="absolute left-1/2 top-1/2 h-8 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-hairline-strong opacity-0 transition-opacity group-hover:opacity-100" />
+      <span className="absolute left-1/2 top-1/2 h-8 w-px -translate-x-1/2 -translate-y-1/2 bg-hairline-strong opacity-0 transition-opacity group-hover:opacity-100" />
     </div>
   );
 }

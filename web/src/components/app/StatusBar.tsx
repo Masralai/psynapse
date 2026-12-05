@@ -1,6 +1,5 @@
 "use client";
 
-import { Cpu, Database, Activity } from "lucide-react";
 import { StatusDot } from "./StatusDot";
 
 interface StatusBarProps {

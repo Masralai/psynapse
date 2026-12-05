@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
-import { Archive, ArchiveRestore, MoreHorizontal, Trash2 } from "lucide-react";
 import type { Notebook } from "@/lib/types";
 import { GlowCard } from "@/components/common/GlowCard";
 import { StatusDot } from "./StatusDot";
@@ -99,31 +98,23 @@ export function NotebookMenu({
         <button
           aria-label={`Actions for ${notebook.name}`}
           className={cn(
-            "grid size-7 place-items-center rounded-md text-fg-tertiary transition-colors hover:bg-white/[0.06] hover:text-foreground",
+            "grid size-7 place-items-center rounded-md font-mono text-[12px] text-fg-tertiary transition-colors hover:bg-white/[0.06] hover:text-foreground",
             className
           )}
         >
-          <MoreHorizontal className="size-4" />
+          ···
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onArchiveToggle(notebook)}>
-          {notebook.archived ? (
-            <>
-              <ArchiveRestore className="size-4" /> Unarchive
-            </>
-          ) : (
-            <>
-              <Archive className="size-4" /> Archive
-            </>
-          )}
+          {notebook.archived ? "Unarchive" : "Archive"}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
           onSelect={() => onDelete(notebook)}
         >
-          <Trash2 className="size-4" /> Delete
+          Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

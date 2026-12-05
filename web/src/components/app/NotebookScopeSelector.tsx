@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Layers } from "lucide-react";
 import { useNotebooks } from "@/lib/hooks/use-workspace";
 import { cn } from "@/lib/utils";
 
@@ -32,8 +31,7 @@ export function NotebookScopeSelector({
     selectedIds.length === 0
       ? "Whole knowledge base"
       : selectedIds.length === 1
-        ? notebooks.find((n) => n.id === selectedIds[0])?.name ??
-          "1 notebook"
+        ? notebooks.find((n) => n.id === selectedIds[0])?.name ?? "1 notebook"
         : `${selectedIds.length} notebooks`;
 
   return (
@@ -48,18 +46,13 @@ export function NotebookScopeSelector({
         aria-expanded={open}
         className="flex w-full items-center gap-2 rounded-md border border-hairline bg-background/60 px-3 py-2 text-left text-[12px] text-fg-secondary transition-colors hover:text-foreground disabled:opacity-50"
       >
-        <Layers className="size-3.5 text-fg-tertiary" />
+        <span className="font-mono text-[9px] uppercase tracking-wide text-fg-tertiary">Scope</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        <ChevronDown
-          className={cn(
-            "size-3.5 text-fg-tertiary transition-transform",
-            open && "rotate-180"
-          )}
-        />
+        <span aria-hidden="true" className={cn("text-[10px] text-fg-tertiary transition-transform", open && "rotate-180")}>▾</span>
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-md border border-hairline-strong bg-popover shadow-pop">
+        <div className="absolute z-30 mt-1 w-full overflow-hidden rounded-md border border-hairline-strong bg-popover/90 shadow-pop backdrop-blur-xl">
           <ul className="max-h-56 overflow-y-auto scrollbar-slim p-1">
             <li>
               <button
@@ -74,15 +67,14 @@ export function NotebookScopeSelector({
               >
                 <span
                   className={cn(
-                    "grid size-3.5 place-items-center rounded-[4px] border",
+                    "grid size-3.5 place-items-center rounded-[4px] border font-mono text-[9px] leading-none",
                     selectedIds.length === 0
-                      ? "border-foreground/60 bg-foreground/80"
-                      : "border-hairline-strong"
+                      ? "border-foreground/60 bg-foreground/80 text-background"
+                      : "border-hairline-strong text-transparent"
                   )}
+                  aria-hidden="true"
                 >
-                  {selectedIds.length === 0 && (
-                    <span className="size-1.5 rounded-[1px] bg-background" />
-                  )}
+                  ✓
                 </span>
                 Every notebook
               </button>
@@ -103,15 +95,14 @@ export function NotebookScopeSelector({
                   >
                     <span
                       className={cn(
-                        "grid size-3.5 shrink-0 place-items-center rounded-[4px] border",
+                        "grid size-3.5 shrink-0 place-items-center rounded-[4px] border font-mono text-[9px] leading-none",
                         checked
-                          ? "border-foreground/60 bg-foreground/80"
-                          : "border-hairline-strong"
+                          ? "border-foreground/60 bg-foreground/80 text-background"
+                          : "border-hairline-strong text-transparent"
                       )}
+                      aria-hidden="true"
                     >
-                      {checked && (
-                        <span className="size-1.5 rounded-[1px] bg-background" />
-                      )}
+                      ✓
                     </span>
                     <span className="truncate">{n.name}</span>
                     <span className="ml-auto font-mono text-[10px] text-fg-tertiary">

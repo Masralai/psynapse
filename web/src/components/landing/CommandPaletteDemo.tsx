@@ -2,17 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  FilePlus2,
-  Search,
-  FileText,
-  Layers,
-  Cpu,
-  Settings,
-  RefreshCw,
-  MessageSquare,
-  type LucideIcon,
-} from "lucide-react";
 import { SectionShell } from "@/components/atmosphere/SectionShell";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { BorderBeam } from "@/components/atmosphere/BorderBeam";
@@ -20,32 +9,32 @@ import { KeyboardGraphic } from "@/components/atmosphere/KeyboardGraphic";
 import { Kbd } from "@/components/ui/kbd";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 
-const DOCK: { id: string; label: string; icon: LucideIcon; caption: string; key: string }[] =
+const DOCK: { id: string; label: string; caption: string; key: string }[] =
   [
-    { id: "sources", label: "Sources", icon: Layers, caption: "Add, search and toggle sources in context", key: "1-1" },
-    { id: "ask", label: "Ask", icon: MessageSquare, caption: "Ask across your notebook and get cited answers", key: "1-2" },
-    { id: "search", label: "Search", icon: Search, caption: "Full-text search across every indexed chunk", key: "1-3" },
-    { id: "settings", label: "Settings", icon: Settings, caption: "Set models and providers from one place", key: "1-4" },
+    { id: "sources", label: "Sources", caption: "Add, search and toggle sources in context", key: "1-1" },
+    { id: "ask", label: "Ask", caption: "Ask across your notebook and get cited answers", key: "1-2" },
+    { id: "search", label: "Search",  caption: "Full-text search across every indexed chunk", key: "1-3" },
+    { id: "settings", label: "Settings",  caption: "Set models and providers from one place", key: "1-4" },
   ];
 
-const COMMANDS: Record<string, { icon: LucideIcon; label: string; hint?: string }[]> = {
+const COMMANDS: Record<string, { label: string; hint?: string }[]> = {
   sources: [
-    { icon: FilePlus2, label: "Add source", hint: "⌘ N" },
-    { icon: Search, label: "Search sources", hint: "⌘ F" },
-    { icon: Layers, label: "Toggle source in context" },
+    { label: "Add source", hint: "⌘ N" },
+    {  label: "Search sources", hint: "⌘ F" },
+    {  label: "Toggle source in context" },
   ],
   ask: [
-    { icon: FileText, label: "Ask a question", hint: "⌘ ↵" },
-    { icon: MessageSquare, label: "Summarise notebook" },
-    { icon: RefreshCw, label: "Re-ask last question" },
+    { label: "Ask a question", hint: "⌘ ↵" },
+    {  label: "Summarise notebook" },
+    {  label: "Re-ask last question" },
   ],
   search: [
-    { icon: Search, label: "Search all notebooks", hint: "⌘ ⇧ F" },
-    { icon: Layers, label: "Search within this source" },
+    {  label: "Search all notebooks", hint: "⌘ ⇧ F" },
+    { label: "Search within this source" },
   ],
   settings: [
-    { icon: Cpu, label: "Switch model", hint: "⌘ M" },
-    { icon: Settings, label: "Open settings", hint: "⌘ ," },
+    { label: "Switch model", hint: "⌘ M" },
+    {label: "Open settings", hint: "⌘ ," },
   ],
 };
 
@@ -156,7 +145,7 @@ export function CommandPaletteDemo() {
             <BorderBeam duration={6} color="rgba(255,99,99,0.7)" radius="18px" />
 
             <div className="flex items-center gap-2 border-b border-hairline px-4 py-3">
-              <Search className="size-4 text-fg-tertiary" />
+              
               <div className="flex-1 font-mono text-sm">
                 {query ? (
                   <span className="text-foreground">{query}</span>
@@ -183,7 +172,7 @@ export function CommandPaletteDemo() {
                           : "text-fg-secondary")
                       }
                     >
-                      <c.icon className="size-4 shrink-0 text-fg-tertiary" />
+                      
                       <span className="truncate">{c.label}</span>
                       {c.hint && (
                         <span className="ml-auto font-mono text-[10px] text-fg-tertiary">
@@ -211,7 +200,7 @@ export function CommandPaletteDemo() {
                     >
                       <div className="flex items-center gap-2">
                         <span className="grid size-8 place-items-center rounded-md bg-coral/15 text-coral">
-                          <selected.icon className="size-4" />
+                          
                         </span>
                         <div>
                           <div className="text-sm font-medium">{selected.label}</div>
@@ -261,12 +250,7 @@ export function CommandPaletteDemo() {
                       transition={{ duration: 0.2 }}
                     />
                   )}
-                  <d.icon
-                    className={
-                      "relative size-4 " +
-                      (i === dockIndex ? "text-foreground" : "text-fg-tertiary")
-                    }
-                  />
+                  
                 </button>
               ))}
             </div>

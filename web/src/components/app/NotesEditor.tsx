@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus } from "lucide-react";
 import type { Note } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -49,13 +48,14 @@ export function NotesEditor({ initialNotes }: { initialNotes: Note[] }) {
             >
               <span
                 className={cn(
-                  "mt-0.5 grid size-3.5 shrink-0 place-items-center rounded border transition-colors",
+                  "mt-0.5 grid size-3.5 shrink-0 place-items-center rounded border font-mono text-[9px] leading-none transition-colors",
                   n.done
                     ? "border-[var(--ok)] bg-[var(--ok)]/20 text-[var(--ok)]"
                     : "border-hairline-strong text-transparent group-hover:border-fg-tertiary"
                 )}
+                aria-hidden="true"
               >
-                <Check className="size-2.5" />
+                ✓
               </span>
               <span
                 className={cn(
@@ -71,7 +71,7 @@ export function NotesEditor({ initialNotes }: { initialNotes: Note[] }) {
       </ul>
 
       <div className="mt-2 flex items-center gap-1.5 rounded-md border border-hairline bg-background/40 px-2 py-1.5">
-        <Plus className="size-3.5 text-fg-tertiary" />
+        <span aria-hidden="true" className="font-mono text-[11px] text-fg-tertiary">+</span>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}

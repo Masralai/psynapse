@@ -2,17 +2,6 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import {
-  KeyRound,
-  Cpu,
-  Boxes,
-  Scissors,
-  HardDrive,
-  Eye,
-  EyeOff,
-  Check,
-  ShieldCheck,
-} from "lucide-react";
 import { useSettings } from "@/lib/hooks/use-workspace";
 import { saveSettings } from "@/lib/api/endpoints";
 import type { Settings } from "@/lib/types";

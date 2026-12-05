@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Github } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -43,7 +43,14 @@ export function NavPill() {
           href="/"
           className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium text-foreground"
         >
-          <span aria-hidden className="size-2.5 rounded-[2px] bg-coral" />
+          <Image
+            src="/logo.png"
+            alt=""
+            width={20}
+            height={21}
+            aria-hidden="true"
+            className="h-5 w-auto"
+          />
           PSYNAPSE
         </Link>
 
@@ -63,7 +70,6 @@ export function NavPill() {
           href="/notebooks"
           className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-mist px-3 text-[13px] font-medium text-iron transition-colors hover:bg-white md:ml-0"
         >
-          <Github className="size-3.5" />
           Open app
         </Link>
       </div>

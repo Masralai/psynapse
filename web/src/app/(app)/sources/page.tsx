@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Search, FileText, ArrowUpRight } from "lucide-react";
 import type { Source, SourceType } from "@/lib/types";
 import { AppPage } from "@/components/app/AppPage";
 import { SourceIcon, sourceTypeLabel } from "@/components/app/SourceIcon";

@@ -44,20 +44,7 @@ const AccordionTrigger = React.forwardRef<
     {...props}
   >
     {children}
-    <svg
-      className="h-4 w-4 shrink-0 transition-transform duration-200"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M6 9l6 6 6-6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <span aria-hidden="true" className="shrink-0 text-[10px] text-fg-tertiary transition-transform duration-200 [[data-state=open]>&]:rotate-180">▾</span>
   </AccordionPrimitive.Trigger>
 ))
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName

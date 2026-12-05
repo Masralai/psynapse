@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { X, FileText } from "lucide-react";
 import type { Source } from "@/lib/types";
 import { useChunks } from "@/lib/hooks/use-workspace";
 import { useWorkspaceStore } from "@/lib/stores/workspace-store";

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Zap, Keyboard, HardDrive, GitFork, type LucideIcon } from "lucide-react";
 import { ColorField } from "@/components/atmosphere/ColorField";
 import { KeyboardGraphic } from "@/components/atmosphere/KeyboardGraphic";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -10,15 +9,15 @@ import { cn } from "@/lib/utils";
 
 const TILES: {
   id: string;
-  icon: LucideIcon;
+
   title: string;
   body: string;
   keys: string[];
 }[] = [
-  { id: "fast", icon: Zap, title: "Fast.", body: "Retrieval in milliseconds.", keys: ["1-1", "1-2"] },
-  { id: "kbd", icon: Keyboard, title: "Keyboard-first.", body: "Every action, one keystroke.", keys: ["2-3", "2-4"] },
-  { id: "local", icon: HardDrive, title: "Local-first.", body: "Your data stays home.", keys: ["2-6", "2-7"] },
-  { id: "open", icon: GitFork, title: "Open.", body: "Fork it, extend it, self-host it.", keys: ["3-3", "3-4"] },
+  { id: "fast",  title: "Fast.", body: "Retrieval in milliseconds.", keys: ["1-1", "1-2"] },
+  { id: "kbd",  title: "Keyboard-first.", body: "Every action, one keystroke.", keys: ["2-3", "2-4"] },
+  { id: "local",  title: "Local-first.", body: "Your data stays home.", keys: ["2-6", "2-7"] },
+  { id: "open",  title: "Open.", body: "Fork it, extend it, self-host it.", keys: ["3-3", "3-4"] },
 ];
 
 /**
@@ -99,9 +98,7 @@ export function Principles() {
                     : "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(11,12,14,0.75))",
                 }}
               >
-                <t.icon
-                  className={cn("mb-4 size-[18px]", on ? "text-coral" : "text-fg-tertiary")}
-                />
+              
                 <div className="text-[13px] font-medium text-foreground">{t.title}</div>
                 <div className="mt-1 text-[12px] leading-relaxed text-fg-tertiary">
                   {t.body}

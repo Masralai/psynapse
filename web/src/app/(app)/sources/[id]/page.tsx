@@ -2,7 +2,6 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { ArrowLeft, FileText, ExternalLink } from "lucide-react";
 import { AppPage } from "@/components/app/AppPage";
 import { SourceIcon, sourceTypeLabel } from "@/components/app/SourceIcon";
 import { StatusDot } from "@/components/app/StatusDot";

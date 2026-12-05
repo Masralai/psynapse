@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Plus, X } from "lucide-react";
 import type { Source } from "@/lib/types";
 import { useWorkspaceStore } from "@/lib/stores/workspace-store";
 import { SourceIcon } from "./SourceIcon";
@@ -41,17 +40,17 @@ export function SourcesPane({ sources, onClose }: SourcesPaneProps) {
         {onClose && (
           <button
             onClick={onClose}
-            className="ml-auto rounded p-1 text-fg-tertiary hover:text-foreground"
+            className="ml-auto rounded px-1.5 py-1 font-mono text-[11px] text-fg-tertiary hover:text-foreground"
             aria-label="Collapse sources"
           >
-            <X className="size-3.5" />
+            ×
           </button>
         )}
       </div>
 
       <div className="px-2">
         <div className="flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-2 py-1.5">
-          <Search className="size-3.5 text-fg-tertiary" />
+          <span aria-hidden="true" className="font-mono text-[10px] text-fg-tertiary">/</span>
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -84,8 +83,8 @@ export function SourcesPane({ sources, onClose }: SourcesPaneProps) {
       </ul>
 
       <div className="border-t border-hairline p-2">
-        <button className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-coral transition-colors hover:bg-coral-tint">
-          <Plus className="size-3.5" /> Add source
+        <button className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-[12px] text-fg-secondary transition-colors hover:bg-white/[0.03] hover:text-foreground">
+          + Add source
         </button>
       </div>
     </aside>

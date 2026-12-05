@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import type { Transformation } from "@/lib/types";
 import {
   Dialog,
