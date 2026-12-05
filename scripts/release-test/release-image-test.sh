@@ -22,8 +22,8 @@ NEW_IMAGE="${2:?usage: release-image-test.sh <fresh|upgrade|all> <new-image> [ol
 OLD_IMAGE="${3:-}"
 PASS=0; FAIL=0
 
-ok()   { echo "  ✅ $1"; PASS=$((PASS+1)); }
-bad()  { echo "  ❌ $1"; FAIL=$((FAIL+1)); }
+ok()   { echo "  OK $1"; PASS=$((PASS+1)); }
+bad()  { echo "  FAIL $1"; FAIL=$((FAIL+1)); }
 check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (expected=$2, got=$3)"; fi; }
 
 # Each phase gets its own ports so a leaked container can never answer for the

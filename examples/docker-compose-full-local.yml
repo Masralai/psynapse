@@ -128,19 +128,19 @@ volumes:
 # ==========================================
 #
 # 1. Configure Ollama:
-#    - Go to Manage → Models
-#    - Add Credential → Select "Ollama"
+#    - Go to Manage -> Models
+#    - Add Credential -> Select "Ollama"
 #    - Base URL: http://ollama:11434
-#    - Save → Test Connection → Discover Models → Register Models
+#    - Save -> Test Connection -> Discover Models -> Register Models
 #
 # 2. Configure Speaches (TTS/STT):
-#    - Go to Manage → Models
-#    - Add Credential → Select "OpenAI-Compatible"
+#    - Go to Manage -> Models
+#    - Add Credential -> Select "OpenAI-Compatible"
 #    - Name: "Local Speaches"
 #    - Base URL for TTS: http://host.docker.internal:8969/v1  (macOS/Windows)
 #                    or: http://172.17.0.1:8969/v1           (Linux)
 #    - Base URL for STT: (same as TTS)
-#    - Save → Test Connection
+#    - Save -> Test Connection
 #
 # 3. Discover Speech Models:
 #    - In the Speaches credential you just created, click Discover Models

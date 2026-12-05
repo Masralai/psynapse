@@ -17,7 +17,7 @@ database:
 	docker compose up -d surrealdb
 
 run:
-	@echo "⚠️  Warning: Starting frontend only. For full functionality, use 'make start-all'"
+	@echo "WARNING: Starting frontend only. For full functionality, use 'make start-all'"
 	cd web && npm run dev
 
 frontend:
@@ -36,13 +36,13 @@ docker-buildx-prepare:
 	@docker buildx use multi-platform-builder
 
 docker-buildx-clean:
-	@echo "🧹 Cleaning up buildx builders..."
+	@echo "Cleaning up buildx builders..."
 	@docker buildx rm multi-platform-builder 2>/dev/null || true
 	@docker ps -a | grep buildx_buildkit | awk '{print $$1}' | xargs -r docker rm -f 2>/dev/null || true
-	@echo "✅ Buildx cleanup complete!"
+	@echo "Buildx cleanup complete."
 
 docker-buildx-reset: docker-buildx-clean docker-buildx-prepare
-	@echo "✅ Buildx reset complete!"
+	@echo "Buildx reset complete."
 
 # === Release Testing (see .github/RELEASE_PROCESS.md) ===
 
@@ -73,18 +73,18 @@ release-stack-down:
 
 # Build production image for local platform only (no push)
 docker-build-local:
-	@echo "🔨 Building production image locally ($(shell uname -m))..."
+	@echo "Building production image locally ($(shell uname -m))..."
 	docker build \
 		-t $(DOCKERHUB_IMAGE):$(VERSION) \
 		-t $(DOCKERHUB_IMAGE):local \
 		.
-	@echo "✅ Built $(DOCKERHUB_IMAGE):$(VERSION) and $(DOCKERHUB_IMAGE):local"
+	@echo "Built $(DOCKERHUB_IMAGE):$(VERSION) and $(DOCKERHUB_IMAGE):local"
 	@echo "Run with: docker run -p 5055:5055 -p 3000:3000 $(DOCKERHUB_IMAGE):local"
 
 # Build and push version tags ONLY (no latest) for both regular and single images
 docker-push: docker-buildx-prepare
-	@echo "📤 Building and pushing version $(VERSION) to both registries..."
-	@echo "🔨 Building regular image..."
+	@echo "Building and pushing version $(VERSION) to both registries..."
+	@echo "Building regular image..."
 	docker buildx build --pull \
 		--platform $(PLATFORMS) \
 		--progress=plain \
@@ -92,7 +92,7 @@ docker-push: docker-buildx-prepare
 		-t $(GHCR_IMAGE):$(VERSION) \
 		--push \
 		.
-	@echo "🔨 Building single-container image..."
+	@echo "Building single-container image..."
 	docker buildx build --pull \
 		--platform $(PLATFORMS) \
 		--progress=plain \
@@ -101,18 +101,18 @@ docker-push: docker-buildx-prepare
 		-t $(GHCR_IMAGE):$(VERSION)-single \
 		--push \
 		.
-	@echo "✅ Pushed version $(VERSION) to both registries (latest NOT updated)"
-	@echo "  📦 Docker Hub:"
+	@echo "Pushed version $(VERSION) to both registries (latest NOT updated)"
+	@echo "  Docker Hub:"
 	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION)"
 	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION)-single"
-	@echo "  📦 GHCR:"
+	@echo "  GHCR:"
 	@echo "    - $(GHCR_IMAGE):$(VERSION)"
 	@echo "    - $(GHCR_IMAGE):$(VERSION)-single"
 
 # Update v1-latest tags to current version (both regular and single images)
 docker-push-latest: docker-buildx-prepare
-	@echo "📤 Updating v1-latest tags to version $(VERSION)..."
-	@echo "🔨 Building regular image with latest tag..."
+	@echo "Updating v1-latest tags to version $(VERSION)..."
+	@echo "Building regular image with latest tag..."
 	docker buildx build --pull \
 		--platform $(PLATFORMS) \
 		--progress=plain \
@@ -122,7 +122,7 @@ docker-push-latest: docker-buildx-prepare
 		-t $(GHCR_IMAGE):v1-latest \
 		--push \
 		.
-	@echo "🔨 Building single-container image with latest tag..."
+	@echo "Building single-container image with latest tag..."
 	docker buildx build --pull \
 		--platform $(PLATFORMS) \
 		--progress=plain \
@@ -133,17 +133,17 @@ docker-push-latest: docker-buildx-prepare
 		-t $(GHCR_IMAGE):v1-latest-single \
 		--push \
 		.
-	@echo "✅ Updated v1-latest to version $(VERSION)"
-	@echo "  📦 Docker Hub:"
-	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION) → v1-latest"
-	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION)-single → v1-latest-single"
-	@echo "  📦 GHCR:"
-	@echo "    - $(GHCR_IMAGE):$(VERSION) → v1-latest"
-	@echo "    - $(GHCR_IMAGE):$(VERSION)-single → v1-latest-single"
+	@echo "Updated v1-latest to version $(VERSION)"
+	@echo "  Docker Hub:"
+	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION) -> v1-latest"
+	@echo "    - $(DOCKERHUB_IMAGE):$(VERSION)-single -> v1-latest-single"
+	@echo "  GHCR:"
+	@echo "    - $(GHCR_IMAGE):$(VERSION) -> v1-latest"
+	@echo "    - $(GHCR_IMAGE):$(VERSION)-single -> v1-latest-single"
 
 # Full release: push version AND update latest tags
 docker-release: docker-push-latest
-	@echo "✅ Full release complete for version $(VERSION)"
+	@echo "Full release complete for version $(VERSION)"
 
 tag:
 	@version=$$(grep '^version = ' pyproject.toml | sed 's/version = "\(.*\)"/\1/'); \
@@ -180,52 +180,52 @@ worker-restart: worker-stop
 
 # === Service Management ===
 start-all:
-	@echo "🚀 Starting Psynapse (Database + API + Worker + Frontend)..."
-	@echo "📊 Starting SurrealDB..."
+	@echo "Starting Psynapse (Database + API + Worker + Frontend)..."
+	@echo "Starting SurrealDB..."
 	@docker compose up -d surrealdb
 	@sleep 3
-	@echo "🔧 Starting API backend..."
+	@echo "Starting API backend..."
 	@uv run run_api.py &
 	@sleep 3
-	@echo "⚙️ Starting background worker..."
+	@echo "Starting background worker..."
 	@uv run --env-file .env surreal-commands-worker --import-modules commands --max-tasks "$${PSYNAPSE_WORKER_MAX_TASKS:-5}" &
 	@sleep 2
-	@echo "🌐 Starting Next.js frontend..."
-	@echo "✅ All services started!"
-	@echo "📱 Frontend: http://localhost:3000"
-	@echo "🔗 API: http://localhost:5055"
-	@echo "📚 API Docs: http://localhost:5055/docs"
+	@echo "Starting Next.js frontend..."
+	@echo "All services started."
+	@echo "Frontend: http://localhost:3000"
+	@echo "API: http://localhost:5055"
+	@echo "API Docs: http://localhost:5055/docs"
 	cd web && npm run dev
 
 stop-all:
-	@echo "🛑 Stopping all Psynapse services..."
+	@echo "Stopping all Psynapse services..."
 	@pkill -f "next dev" || true
 	@pkill -f "surreal-commands-worker" || true
 	@pkill -f "run_api.py" || true
 	@pkill -f "uvicorn api.main:app" || true
 	@docker compose down
-	@echo "✅ All services stopped!"
+	@echo "All services stopped."
 
 status:
-	@echo "📊 Psynapse Service Status:"
+	@echo "Psynapse Service Status:"
 	@echo "Database (SurrealDB):"
-	@docker compose ps surrealdb 2>/dev/null || echo "  ❌ Not running"
+	@docker compose ps surrealdb 2>/dev/null || echo "  Not running"
 	@echo "API Backend:"
-	@(pgrep -f "[r]un_api.py" >/dev/null || pgrep -f "[u]vicorn api.main:app" >/dev/null) && echo "  ✅ Running" || echo "  ❌ Not running"
+	@(pgrep -f "[r]un_api.py" >/dev/null || pgrep -f "[u]vicorn api.main:app" >/dev/null) && echo "  Running" || echo "  Not running"
 	@echo "Background Worker:"
-	@pgrep -f "[s]urreal-commands-worker" >/dev/null && echo "  ✅ Running" || echo "  ❌ Not running"
+	@pgrep -f "[s]urreal-commands-worker" >/dev/null && echo "  Running" || echo "  Not running"
 	@echo "Next.js Frontend:"
-	@pgrep -f "[n]ext dev" >/dev/null && echo "  ✅ Running" || echo "  ❌ Not running"
+	@pgrep -f "[n]ext dev" >/dev/null && echo "  Running" || echo "  Not running"
 
 # === Documentation Export ===
 export-docs:
-	@echo "📚 Exporting documentation..."
+	@echo "Exporting documentation..."
 	@uv run python scripts/export_docs.py
-	@echo "✅ Documentation export complete!"
+	@echo "Documentation export complete."
 
 # === Cleanup ===
 clean-cache:
-	@echo "🧹 Cleaning cache directories..."
+	@echo "Cleaning cache directories..."
 	@find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
 	@find . -name ".mypy_cache" -type d -exec rm -rf {} + 2>/dev/null || true
 	@find . -name ".ruff_cache" -type d -exec rm -rf {} + 2>/dev/null || true
@@ -233,4 +233,4 @@ clean-cache:
 	@find . -name "*.pyc" -type f -delete 2>/dev/null || true
 	@find . -name "*.pyo" -type f -delete 2>/dev/null || true
 	@find . -name "*.pyd" -type f -delete 2>/dev/null || true
-	@echo "✅ Cache directories cleaned!"
+	@echo "Cache directories cleaned."

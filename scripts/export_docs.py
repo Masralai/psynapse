@@ -66,7 +66,7 @@ def consolidate_folder(folder: Path, output_dir: Path) -> None:
             outf.write(content)
             outf.write("\n\n---\n\n")
 
-    logger.info(f"  ✓ Created {output_file.name} ({len(md_files)} files)")
+    logger.info(f"  Created {output_file.name} ({len(md_files)} files)")
 
 
 def main():
@@ -100,7 +100,7 @@ def main():
         logger.info(f"Processing {subdir.name}...")
         consolidate_folder(subdir, output_dir)
 
-    logger.info("\n✓ Documentation export complete!")
+    logger.info("\nDocumentation export complete.")
     logger.info(f"Exported files are in: {output_dir.absolute()}")
 
 

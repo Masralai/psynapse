@@ -11,7 +11,9 @@ notebook_data/
 *.py[cod]
 __pycache__/
 *.so
+# Markdown: README is the only one we publish; local notes stay untracked.
 *.md
+!/README.md
 *.txt
 temp/
 google-credentials.json
