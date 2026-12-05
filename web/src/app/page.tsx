@@ -10,7 +10,6 @@ import { ResearchChatMock } from "@/components/landing/ResearchChatMock";
 import { ScrollReveal } from "@/components/landing/ScrollReveal";
 import { Principles } from "@/components/landing/Principles";
 import { RunItYourWay } from "@/components/landing/RunItYourWay";
-import { ExtensionsGallery } from "@/components/landing/ExtensionsGallery";
 import { DeveloperGrid } from "@/components/landing/DeveloperGrid";
 import { FinalCTA } from "@/components/landing/FinalCTA";
 import { SiteFooter } from "@/components/landing/SiteFooter";
@@ -33,7 +32,6 @@ export default function LandingPage() {
       <ScrollReveal />
       <Principles />
       <RunItYourWay />
-      <ExtensionsGallery />
       <DeveloperGrid />
       <FinalCTA />
       <SiteFooter />
