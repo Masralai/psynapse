@@ -1,0 +1,429 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+/* ============================================================================
+   PSYNAPSE — "Signal" design tokens (dark only)
+
+   Raycast-inspired: dark, precise, keyboard-first, quietly cinematic.
+   One hot accent (coral). Everything else is graphite, hairline and glow.
+
+   Layering:
+     :root  → raw palette + semantic raws
+     @theme inline → utility aliases (bg-background, text-coral, border-hairline…)
+     shadcn slots (--background, --card, --ring…) map onto the raw layer so
+     the retained shadcn primitives inherit the theme automatically.
+   ========================================================================== */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  /* fonts */
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace,
+    "SF Mono", Menlo, monospace;
+
+  /* surfaces */
+  --color-background: var(--background);
+  --color-surface-raised: var(--surface-raised);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* text */
+  --color-foreground: var(--foreground);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-tertiary: var(--fg-tertiary);
+
+  /* lines */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+
+  /* shadcn slots */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+
+  /* owned accent + semantics */
+  --color-coral: var(--coral);
+  --color-coral-deep: var(--coral-deep);
+  --color-coral-tint: var(--coral-tint);
+  --color-ok: var(--ok);
+  --color-info: var(--info);
+  --color-warn: var(--warn);
+  --color-amber: var(--warn);
+  --color-violet: var(--type-audio);
+  --color-illus: var(--illus);
+
+  /* source-type hues (dots, ticks, glow tints) */
+  --color-type-pdf: var(--type-pdf);
+  --color-type-web: var(--type-web);
+  --color-type-youtube: var(--type-youtube);
+  --color-type-audio: var(--type-audio);
+  --color-type-note: var(--type-note);
+
+  /* shape — pill nav, 12px cards, 18px panels */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-card: 12px;
+  --radius-panel: 18px;
+
+  /* depth — glows, not drop shadows */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-glow-coral: 0 0 24px rgba(255, 99, 99, 0.28);
+  --shadow-glow-blue: 0 0 28px rgba(77, 141, 255, 0.24);
+}
+
+:root {
+  /* --------------------------------------------------------------
+     surfaces
+     -------------------------------------------------------------- */
+  --background: #07080a;
+  --surface-raised: #0d0e11;
+  --card: #111216;
+  --card-foreground: #f4f4f5;
+  --popover: #101115;
+  --popover-foreground: #f4f4f5;
+
+  /* text */
+  --foreground: #f4f4f5;
+  --fg-secondary: rgba(255, 255, 255, 0.55);
+  --fg-tertiary: rgba(255, 255, 255, 0.35);
+
+  /* hairlines */
+  --hairline: rgba(255, 255, 255, 0.07);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --border: rgba(255, 255, 255, 0.07);
+  --input: rgba(255, 255, 255, 0.1);
+
+  /* the one hot accent — brand moment + active citation + focus ring */
+  --coral: #ff6363;
+  --coral-deep: #ff8080;
+  --coral-tint: rgba(255, 99, 99, 0.12);
+
+  /* semantic */
+  --ok: #59d499;
+  --info: #56c2ff;
+  --warn: #ffc531;
+  --illus: #4d8dff;
+
+  /* source-type hues */
+  --type-pdf: #ff9f6b;
+  --type-web: #56c2ff;
+  --type-youtube: #ff6b81;
+  --type-audio: #b892ff;
+  --type-note: #59d499;
+
+  /* --------------------------------------------------------------
+     shadcn slot remap — primitives inherit the theme
+     -------------------------------------------------------------- */
+  --primary: #f4f4f5;
+  --primary-hover: #ffffff;
+  --primary-foreground: #07080a;
+  --secondary: #1a1c21;
+  --secondary-foreground: #f4f4f5;
+  --muted: #141519;
+  --muted-foreground: rgba(255, 255, 255, 0.55);
+  --accent: rgba(255, 255, 255, 0.06);
+  --accent-foreground: #f4f4f5;
+  --destructive: #ff5c5c;
+  --destructive-foreground: #07080a;
+  --ring: #ff6363;
+
+  /* motion (mirrored in lib/motion.ts — keep in sync) */
+  --motion-fast: 150ms;
+  --motion-base: 300ms;
+  --motion-slow: 700ms;
+  --motion-cinematic: 1200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --radius: 12px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    background-image: radial-gradient(
+        1200px 600px at 50% -10%,
+        rgba(255, 99, 99, 0.05),
+        transparent 60%
+      );
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(255, 99, 99, 0.28);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  /* focus ring — coral, the sanctioned accent for focus */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* custom scrollbar — thin, low contrast */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.18);
+    background-clip: padding-box;
+  }
+
+  [data-radix-popper-content-wrapper] {
+    @apply z-50;
+  }
+}
+
+@layer utilities {
+  /* hairline grid + dotted field for feature blocks */
+  .hairline-grid {
+    background-image: linear-gradient(
+        to right,
+        var(--hairline) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, var(--hairline) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  .dot-grid {
+    background-image: radial-gradient(var(--hairline) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* machined-glass card top highlight */
+  .glass-top {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .text-glow-coral {
+    text-shadow: 0 0 24px rgba(255, 99, 99, 0.45);
+  }
+
+  .glow-coral {
+    box-shadow: var(--shadow-glow-coral);
+  }
+
+  .glow-blue {
+    box-shadow: var(--shadow-glow-blue);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* reading surface — long AI answers */
+  .reading {
+    max-width: 68ch;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .animate-shimmer {
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.08) 40%,
+      transparent 60%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.2s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ---- atmosphere: colour-field drift, beam rotation, ribbon sweep ---- */
+@keyframes fieldDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) scale(1.08);
+  }
+}
+@keyframes fieldDriftB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, 5%, 0) scale(0.96);
+  }
+}
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes beamSpin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    filter: blur(0px);
+  }
+  50% {
+    opacity: 1;
+    filter: blur(0.4px);
+  }
+}
+@keyframes sheen {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%,
+  100% {
+    transform: translateX(220%);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes scrollCue {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@layer utilities {
+  /* animated gradient hairline along a top edge (footer) */
+  .edge-gradient {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 99, 99, 0.5),
+      rgba(86, 194, 255, 0.35),
+      transparent
+    );
+    background-size: 220% 100%;
+    animation: edgeShift 8s ease-in-out infinite;
+  }
+  .sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.14) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+  }
+  .sheen:hover::after {
+    animation: sheen 0.9s ease-out;
+  }
+}
+@keyframes edgeShift {
+  0%,
+  100% {
+    background-position: 0% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
+}
+
+/* ============================================================================
+   Reduced motion — kill parallax, shader drift, scroll choreography.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
