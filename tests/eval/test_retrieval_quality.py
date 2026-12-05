@@ -17,12 +17,7 @@ import pytest
 
 from tests.eval.corpus import QUERIES, LabeledQuery
 from tests.eval.metrics import K, QueryResult, aggregate, format_report
-from tests.eval.surreal_fixture import (
-    MIN_SIMILARITY,
-    EmbeddedCorpus,
-    embedded_corpus,
-    seeded_db,
-)
+from tests.eval.surreal_fixture import MIN_SIMILARITY, EmbeddedCorpus
 
 #: Matches the retrieval depth used by the ask graph
 #: (``provide_answer`` passes 10 to ``vector_search``).
@@ -135,11 +130,10 @@ async def test_measure_both_methods(seeded_db, embedded_corpus, capsys):
         "lexical search should retrieve exact identifiers reliably: "
         f"{bm25_report.by_axis['identifier'].recall:.3f}"
     )
-    assert vector_report.by_axis["concept"].recall > bm25_report.by_axis[
-        "concept"
-    ].recall, "vector search should beat lexical search on paraphrased queries"
+    assert (
+        vector_report.by_axis["concept"].recall > bm25_report.by_axis["concept"].recall
+    ), "vector search should beat lexical search on paraphrased queries"
     assert vector_report.recall >= 0.5, (
         f"vector recall@5 collapsed to {vector_report.recall:.3f}; "
         "this indicates a harness or schema regression, not a retrieval result"
     )
-

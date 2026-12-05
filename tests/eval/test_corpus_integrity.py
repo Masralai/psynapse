@@ -63,9 +63,7 @@ class TestQueryLabels:
         assert not unlabeled, f"queries with no gold documents: {unlabeled}"
 
     def test_every_gold_path_is_in_the_corpus(self):
-        unknown = sorted(
-            {p for q in QUERIES for p in q.gold_paths if p not in CORPUS}
-        )
+        unknown = sorted({p for q in QUERIES for p in q.gold_paths if p not in CORPUS})
         assert not unknown, f"gold paths are not in the corpus: {unknown}"
 
     def test_axes_are_one_of_the_declared_kinds(self):

@@ -169,7 +169,12 @@ def build_corpus(root: Path = REPO_ROOT) -> list[CorpusDocument]:
 
 QUERIES: tuple[LabeledQuery, ...] = (
     # --- identifier: exact symbols; lexical search is expected to do well ----
-    LabeledQuery("MIN_CHUNK_SIZE", "identifier", ("psynapse/utils/chunking.py",), "min_chunk_size"),
+    LabeledQuery(
+        "MIN_CHUNK_SIZE",
+        "identifier",
+        ("psynapse/utils/chunking.py",),
+        "min_chunk_size",
+    ),
     LabeledQuery(
         "detect_content_type_from_extension",
         "identifier",
@@ -194,7 +199,9 @@ QUERIES: tuple[LabeledQuery, ...] = (
         ("psynapse/config.py",),
         "default_llm_timeout_seconds",
     ),
-    LabeledQuery("ASK_MAX_TOKENS", "identifier", ("psynapse/graphs/ask.py",), "ask_max_tokens"),
+    LabeledQuery(
+        "ASK_MAX_TOKENS", "identifier", ("psynapse/graphs/ask.py",), "ask_max_tokens"
+    ),
     LabeledQuery(
         "get_current_timestamp",
         "identifier",
@@ -231,9 +238,14 @@ QUERIES: tuple[LabeledQuery, ...] = (
         ("psynapse/database/repository.py",),
         "get_database_url",
     ),
-    LabeledQuery("SourceState", "identifier", ("psynapse/graphs/source.py",), "sourcestate"),
     LabeledQuery(
-        "transform_content", "identifier", ("psynapse/graphs/source.py",), "transform_content"
+        "SourceState", "identifier", ("psynapse/graphs/source.py",), "sourcestate"
+    ),
+    LabeledQuery(
+        "transform_content",
+        "identifier",
+        ("psynapse/graphs/source.py",),
+        "transform_content",
     ),
     LabeledQuery(
         "create_insight",
@@ -243,7 +255,10 @@ QUERIES: tuple[LabeledQuery, ...] = (
     ),
     LabeledQuery("lifespan", "identifier", ("api/main.py",), "lifespan"),
     LabeledQuery(
-        "surrealdb/surrealdb:v2", "identifier", ("docker-compose.yml",), "surrealdb/surrealdb:v2"
+        "surrealdb/surrealdb:v2",
+        "identifier",
+        ("docker-compose.yml",),
+        "surrealdb/surrealdb:v2",
     ),
     # --- concept: paraphrased, avoiding the file's own vocabulary -----------
     LabeledQuery(

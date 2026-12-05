@@ -10,6 +10,13 @@ import sys
 import pytest
 from loguru import logger
 
+# Re-exported so pytest discovers them; imported here rather than in each test
+# module so test functions do not shadow the fixture names with parameters.
+from tests.eval.surreal_fixture import (  # noqa: F401
+    embedded_corpus,
+    seeded_db,
+)
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _quiet_application_logs():

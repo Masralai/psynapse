@@ -115,7 +115,9 @@ def embedded_corpus() -> EmbeddedCorpus:
     if len(embeddings) != len(flat_chunks):
         raise AssertionError("embedder returned the wrong number of vectors")
     if any(len(vector) != EMBEDDING_DIM for vector in embeddings):
-        raise AssertionError(f"unexpected embedding dimension (expected {EMBEDDING_DIM})")
+        raise AssertionError(
+            f"unexpected embedding dimension (expected {EMBEDDING_DIM})"
+        )
 
     # Group the flat embedding list back onto documents in the same order.
     embeddings_by_doc: dict[str, list[list[float]]] = {}
@@ -151,9 +153,9 @@ async def seeded_db(embedded_corpus: EmbeddedCorpus):
         yield db
 
 
-async def _insert_corpus(db: AsyncSurreal, corpus: EmbeddedCorpus) -> None:
+async def _insert_corpus(db: Any, corpus: EmbeddedCorpus) -> None:
     """Insert one ``source`` row per document and one ``source_embedding`` per chunk."""
-    embeddings: dict[str, list[list[float]]] = corpus.embeddings_by_doc  # type: ignore[attr-defined]
+    embeddings = corpus.embeddings_by_doc
 
     source_rows = [
         {
@@ -192,7 +194,7 @@ async def _insert_corpus(db: AsyncSurreal, corpus: EmbeddedCorpus) -> None:
         )
 
 
-async def _bulk_insert(db: AsyncSurreal, table: str, rows: list[dict[str, Any]]) -> None:
+async def _bulk_insert(db: Any, table: str, rows: list[dict[str, Any]]) -> None:
     for start in range(0, len(rows), INSERT_BATCH):
         batch = rows[start : start + INSERT_BATCH]
         await db.query(f"INSERT INTO {table} $rows;", {"rows": batch})
