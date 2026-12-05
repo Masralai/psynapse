@@ -61,9 +61,7 @@ class TestToRelativeAudioPath:
     def test_path_outside_root_raises_value_error(self, tmp_path, monkeypatch):
         root = tmp_path / "podcasts"
         root.mkdir()
-        monkeypatch.setattr(
-            "psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root)
-        )
+        monkeypatch.setattr("psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root))
 
         with pytest.raises(ValueError, match="outside the podcasts folder"):
             to_relative_audio_path(str(tmp_path / "elsewhere.mp3"))
@@ -71,9 +69,7 @@ class TestToRelativeAudioPath:
     def test_traversal_out_of_root_raises_value_error(self, tmp_path, monkeypatch):
         root = tmp_path / "podcasts"
         root.mkdir()
-        monkeypatch.setattr(
-            "psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root)
-        )
+        monkeypatch.setattr("psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root))
 
         with pytest.raises(ValueError, match="outside the podcasts folder"):
             to_relative_audio_path(str(root / ".." / "escape.mp3"))

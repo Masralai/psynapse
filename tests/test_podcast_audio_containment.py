@@ -58,9 +58,7 @@ class TestResolveContainedAudioPath:
     def test_dotdot_escape_is_rejected(self, tmp_path, monkeypatch):
         root = tmp_path / "podcasts"
         root.mkdir()
-        monkeypatch.setattr(
-            "psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root)
-        )
+        monkeypatch.setattr("psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root))
         outside = tmp_path / "outside.mp3"
         outside.write_bytes(b"etc passwd style file")
 
@@ -111,9 +109,7 @@ class TestResolveContainedAudioPath:
     def test_symlink_escape_is_rejected(self, tmp_path, monkeypatch):
         root = tmp_path / "podcasts"
         root.mkdir()
-        monkeypatch.setattr(
-            "psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root)
-        )
+        monkeypatch.setattr("psynapse.podcasts.audio_paths.PODCASTS_FOLDER", str(root))
         outside = tmp_path / "outside.mp3"
         outside.write_bytes(b"secret")
         (root / "link.mp3").symlink_to(outside)

@@ -356,9 +356,7 @@ class TestSourceDomain:
 
             # Mock the parent delete method to avoid database operations
             with (
-                patch(
-                    "psynapse.domain.notebook.repo_query", new_callable=AsyncMock
-                ),
+                patch("psynapse.domain.notebook.repo_query", new_callable=AsyncMock),
                 patch.object(
                     Source.__bases__[0], "delete", new_callable=AsyncMock
                 ) as mock_delete,

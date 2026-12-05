@@ -1117,9 +1117,7 @@ class TestTransformationModelIdForwarding:
     """
 
     @pytest.mark.asyncio
-    @patch(
-        "psynapse.graphs.source.transform_graph.ainvoke", new_callable=AsyncMock
-    )
+    @patch("psynapse.graphs.source.transform_graph.ainvoke", new_callable=AsyncMock)
     async def test_source_graph_forwards_model_id(self, mock_ainvoke):
         """psynapse.graphs.source.transform_content forwards model_id."""
         from psynapse.domain.transformation import Transformation
@@ -1145,9 +1143,7 @@ class TestTransformationModelIdForwarding:
         assert config["configurable"]["model_id"] == "model:custom"
 
     @pytest.mark.asyncio
-    @patch(
-        "psynapse.graphs.source.transform_graph.ainvoke", new_callable=AsyncMock
-    )
+    @patch("psynapse.graphs.source.transform_graph.ainvoke", new_callable=AsyncMock)
     async def test_source_graph_forwards_none_model_id(self, mock_ainvoke):
         """When model_id is unset (None), None is forwarded (falls back to default)."""
         from psynapse.domain.transformation import Transformation

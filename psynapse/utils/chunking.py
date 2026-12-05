@@ -65,8 +65,7 @@ def _get_chunk_overlap(chunk_size: int) -> int:
             overlap = int(overlap_str)
             if overlap < 0:
                 logger.warning(
-                    f"PSYNAPSE_CHUNK_OVERLAP ({overlap}) cannot be negative. "
-                    f"Using 0."
+                    f"PSYNAPSE_CHUNK_OVERLAP ({overlap}) cannot be negative. Using 0."
                 )
                 return 0
             if overlap >= chunk_size:

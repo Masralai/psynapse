@@ -59,10 +59,7 @@ class TestEngineRuntimeMissing:
             "psynapse.utils.runtime_capabilities.crawl4ai_available",
             return_value=False,
         ):
-            assert (
-                engine_runtime_missing("  Crawl4AI  ")
-                == "PSYNAPSE_ENABLE_CRAWL4AI"
-            )
+            assert engine_runtime_missing("  Crawl4AI  ") == "PSYNAPSE_ENABLE_CRAWL4AI"
 
     def test_remote_crawl4ai_counts_as_available(self):
         """CRAWL4AI_API_URL offloads rendering — no local install needed."""

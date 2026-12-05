@@ -165,9 +165,7 @@ class TestIndividualModelClosesOracle:
         manager_instance = MagicMock()
         manager_instance.get_model = AsyncMock(side_effect=exc)
 
-        with patch(
-            "psynapse.ai.models.ModelManager", return_value=manager_instance
-        ):
+        with patch("psynapse.ai.models.ModelManager", return_value=manager_instance):
             success, message = await run_individual_model_test(model)
 
         assert success is False
@@ -183,9 +181,7 @@ class TestIndividualModelClosesOracle:
             side_effect=FileNotFoundError("unrelated file issue")
         )
 
-        with patch(
-            "psynapse.ai.models.ModelManager", return_value=manager_instance
-        ):
+        with patch("psynapse.ai.models.ModelManager", return_value=manager_instance):
             success, message = await run_individual_model_test(model)
 
         assert message != "Invalid or inaccessible credentials file"

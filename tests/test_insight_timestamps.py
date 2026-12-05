@@ -18,9 +18,7 @@ from fastapi.testclient import TestClient
 
 from psynapse.domain.notebook import Source, SourceInsight
 
-MIGRATIONS_DIR = (
-    Path(__file__).parent.parent / "psynapse" / "database" / "migrations"
-)
+MIGRATIONS_DIR = Path(__file__).parent.parent / "psynapse" / "database" / "migrations"
 
 
 @pytest.fixture
