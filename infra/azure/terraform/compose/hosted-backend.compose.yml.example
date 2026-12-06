@@ -1,0 +1,76 @@
+# Example: split hosted backend (API + worker + SurrealDB) for a single Azure VM.
+# Adjust image tags to match your releases (e.g. pin versions). This does NOT include Next.js/web.
+# Baseline: do not add Docling/Crawl4AI or local Ollama/Speaches services here.
+#
+# Usage on VM:
+#   mkdir -p /opt/psynapse && cd /opt/psynapse
+#   # copy this file to docker-compose.yml and env.hosted-backend.example to .env
+#   docker compose up -d
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v2
+    command:
+      [
+        "start",
+        "--log",
+        "info",
+        "--user",
+        "${SURREAL_USER:-root}",
+        "--pass",
+        "${SURREAL_PASSWORD:-root}",
+        "rocksdb:/mydata/mydatabase.db",
+      ]
+    user: root
+    # Do NOT publish 8000 to the internet in production unless you have a strong reason; bind locally or omit ports.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - surreal_data:/mydata
+    environment:
+      - SURREAL_EXPERIMENTAL_GRAPHQL=true
+    restart: always
+    # Optional: set deploy.resources.limits.memory (Compose v3 in Swarm) — for plain Compose use OS/container runtime limits via your setup.
+    # Document measured limits in repo; worker should be tightest per spec.
+
+  api:
+    # Replace with your published API image or build context. Example uses the same app image pattern as repo docs; prefer a dedicated API image if you split later.
+    image: masralai/psynapse:v1-latest
+    # If the image runs supervisord with all processes, that conflicts with split topology.
+    # You need an image/command that runs ONLY the API for true split hosting, OR run separate commands.
+    # TODO: align with actual repo images: e.g. override command to run uvicorn only.
+    command: ["uv", "run", "--no-sync", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "5055"]
+    ports:
+      - "5055:5055"
+    env_file:
+      - .env
+    environment:
+      - SURREAL_URL=${SURREAL_URL:-ws://surrealdb:8000/rpc}
+    volumes:
+      - notebook_data:/app/data
+    depends_on:
+      - surrealdb
+    restart: always
+
+  worker:
+    image: masralai/psynapse:v1-latest
+    # TODO: align with actual repo entrypoint; ensure only worker runs.
+    command:
+      [
+        "sh",
+        "-c",
+        "uv run --no-sync surreal-commands-worker --import-modules commands --max-tasks ${PSYNAPSE_WORKER_MAX_TASKS:-1}",
+      ]
+    env_file:
+      - .env
+    environment:
+      - SURREAL_URL=${SURREAL_URL:-ws://surrealdb:8000/rpc}
+    volumes:
+      - notebook_data:/app/data
+    depends_on:
+      - surrealdb
+    restart: always
+
+volumes:
+  surreal_data:
+  notebook_data:

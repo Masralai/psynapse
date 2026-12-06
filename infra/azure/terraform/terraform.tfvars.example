@@ -1,0 +1,26 @@
+# Copy to terraform.tfvars and fill in. Do not commit terraform.tfvars.
+
+location            = "eastus"
+resource_group_name = "rg-psynapse-hosted"
+name_prefix         = "psynapse"
+
+admin_username = "azureuser"
+# Paste the full public key line, e.g. from: cat ~/.ssh/id_ed25519.pub
+ssh_public_key = "ssh-ed25519 AAAA... you@host"
+
+# Baseline: 2 vCPU / 4 GiB. VERIFY in Azure portal for your region/subscription.
+vm_size        = "Standard_B2pts_v2"
+os_disk_size_gb = 30
+
+# Restrict SSH in production:
+allowed_ssh_cidrs = ["0.0.0.0/0"]
+
+# Expose HTTPS (443) for API behind TLS reverse proxy; set false if using only SSH tunnel/VPN.
+allow_api_https_from_internet = true
+allow_api_http_from_internet  = false
+allowed_api_cidrs             = ["0.0.0.0/0"]
+
+tags = {
+  project = "psynapse"
+  role    = "hosted-backend"
+}
