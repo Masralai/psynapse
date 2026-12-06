@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script></head><body><x-dc><helmet><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><style>
+body{margin:0}*{box-sizing:border-box}
+.r{width:1440px;height:900px;background:#040506;color:#fff;font:400 14px/1.5 Inter,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+.m{font-family:"Geist Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9c9c9d}
+.k{font:500 11px "Geist Mono",monospace;color:#9c9c9d;background:#111214;border:1px solid #2f3031;border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.top{height:56px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid #1b1c1e;flex:none}
+.dia{width:14px;height:14px;background:#ff6363;transform:rotate(45deg);border-radius:2px}
+.btn{background:#e6e6e6;color:#454647;font-weight:500;border:0;border-radius:8px;padding:7px 14px;font-size:13px}
+.gh{background:transparent;color:#9c9c9d;border:1px solid #2f3031;border-radius:8px;padding:6px 12px;font-size:13px}
+button{font-family:inherit;cursor:pointer}
+.sb{width:232px;flex:none;border-right:1px solid #1b1c1e;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.si{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#9c9c9d;font-size:13px;border:1px solid transparent}
+.si.on{background:#111214;border-color:#1b1c1e;color:#fff}.si.on svg{stroke:#ff6363}
+.chip{padding:5px 11px;border:1px solid #2f3031;border-radius:999px;font-size:12px;color:#9c9c9d}.chip.on{background:#e6e6e6;color:#454647;border-color:#e6e6e6}
+.ct{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:5px;background:#452324;color:#ff6363;font:500 10px "Geist Mono";margin:0 2px}
+</style></helmet>
+<style>.t{padding:14px 16px;border:1px solid #1b1c1e;border-radius:12px;background:#07080a;display:flex;flex-direction:column;gap:4px}
+.t.on{border-color:#ff6363;background:#452324}.t b{font-weight:500}.t span{color:#9c9c9d;font-size:13px}
+.p{font:400 13px/1.7 "Geist Mono",monospace;color:#e6e6e6;background:#07080a;border:1px solid #1b1c1e;border-radius:12px;padding:18px 20px}
+.v{color:#ff6363;background:#452324;border-radius:4px;padding:0 5px}</style>
+<div class="r"><div class="top"><div class="dia"></div><b style="font-weight:600">Notebooks</b><div style="flex:1"></div><span class="k">⌘</span><span class="k">N</span><button class="btn">New transformation</button></div>
+<div style="flex:1;display:flex;min-height:0"><div class="sb"><div class="m" style="padding:4px 12px 10px">Workspace</div><div class="si"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6a6b6c" stroke-width="1.4" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="2"></rect><path d="M6 5h4"></path></svg><span style="flex:1">Notebooks</span><span class="k">⌘1</span></div><div class="si on"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6a6b6c" stroke-width="1.4" aria-hidden="true"><path d="M2 5h8M7 2l3 3-3 3M14 11H6M9 8l-3 3 3 3"></path></svg><span style="flex:1">Transformations</span><span class="k">⌘2</span></div><div class="si"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#6a6b6c" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg><span style="flex:1">Ask &amp; Search</span><span class="k">⌘3</span></div><div style="margin-top:auto" class="si"><span style="flex:1">Settings</span><span class="k">⌘,</span></div></div>
+<div style="flex:1;padding:48px 56px 0;display:flex;flex-direction:column;gap:28px;min-width:0">
+<div style="max-width:640px;display:flex;flex-direction:column;gap:12px"><div class="m">Transformations</div><h1 style="margin:0;font:400 40px/1.1 Inter;letter-spacing:-.02em">Reusable prompts. <span style="color:#6a6b6c">Any source in, what you need out.</span></h1><span style="color:#9c9c9d;font-size:16px">Reusable prompts that turn any source into a summary, a critique, or the facts you need.</span></div>
+<div style="display:grid;grid-template-columns:340px 1fr;gap:24px;flex:1;min-height:0">
+<div style="display:flex;flex-direction:column;gap:10px"><div class="m" style="padding-bottom:4px">Library · 6</div>
+<div class="t"><b>Summary</b><span>Short brief with the main claims</span></div>
+<div class="t on"><b>Critique</b><span>Weak assumptions, gaps, counter-evidence</span></div>
+<div class="t"><b>Key facts</b><span>Names, dates, figures, as a table</span></div>
+<div class="t"><b>Timeline</b><span>Events in order, with where each is cited</span></div>
+<div class="t"><b>Glossary</b><span>Terms a newcomer would trip over</span></div>
+<div class="t"><b>Open questions</b><span>What the source leaves unanswered</span></div></div>
+<div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+<div style="display:flex;align-items:center;gap:10px"><b style="font-weight:500;font-size:18px;flex:1">Critique</b><span class="m">Used 12 times</span><button class="gh">Duplicate</button></div>
+<div class="p">Read <span class="v">{{source}}</span> as a skeptical reviewer.<br>List the three weakest claims, what each rests on,<br>and what <span class="v">{{notebook}}</span> says that contradicts it.<br>Cite every point.</div>
+<div style="display:flex;gap:24px"><div style="flex:1;display:flex;flex-direction:column;gap:10px"><span class="m">Run on</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip on">Q3 competitor teardown.pdf</span><span class="chip">Industry report 2026.pdf</span><span class="chip">+ Add source</span></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span class="m">Save output as</span><div style="display:flex;gap:8px"><span class="chip on">Note</span><span class="chip">New source</span><span class="chip">Chat only</span></div></div></div>
+<div style="margin-top:auto;padding-bottom:28px;display:flex;align-items:center;gap:12px"><button class="btn" style="padding:10px 18px">Run transformation</button><span class="k">⌘</span><span class="k">↵</span><span style="flex:1"></span><span class="m">Saved to library</span></div>
+</div></div></div></div></div>
+</x-dc><script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic{renderVals(){return {}}}
+</script></body></html>

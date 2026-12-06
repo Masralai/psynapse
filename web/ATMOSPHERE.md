@@ -1,102 +1,147 @@
 # ATMOSPHERE — the lighting & depth system
 
-This note documents the reusable atmosphere primitives so every section uses
-the same colour-field, grain, spotlight and beam language. They live in
-`src/components/atmosphere/`.
+This note documents the reusable atmosphere primitives in
+`src/components/atmosphere/` and how the current landing UI actually uses them.
+The goal is a single dark, lit environment (not flat stacked rectangles) while
+keeping the implementation honest about what is wired today.
 
-The goal: no section is a flat rectangle on black. Each section owns a soft
-colour field, and the whole page shares one grain, one spotlight behaviour and
-one set of border beams — so the site reads as a single lit environment rather
-than a stack of cards.
+The landing page is composed in `src/app/page.tsx`. The app shell
+(`src/app/(app)/…`) keeps the same dark token system but stays fast/restrained
+(no landing-only parallax or scroll-jacking).
 
 ---
 
-## Colour fields — `ColorField.tsx`
+## Current usage (landing)
 
-Each section gets one large, soft, blurred gradient field behind its content.
+| Surface | Atmosphere in use |
+| --- | --- |
+| Page shell (`app/page.tsx`) | `Grain` mounted once, above content. |
+| Hero (`components/landing/Hero.tsx`) | `Particles` (`count={70}`) behind the hero content/mockup. |
+| Command palette (`components/landing/CommandPaletteDemo.tsx`) | `ColorField` (default), `KeyboardGraphic` behind the dock, `BorderBeam` on the palette frame. |
+| Citations (`components/landing/CitationsDemo.tsx`) | No atmosphere primitives; uses layout + SVG citation threads. |
+| Source types (`components/landing/SourceCarousel.tsx`) | No atmosphere primitives. |
+| Agent (`components/landing/ResearchChatMock.tsx`) | No atmosphere primitives. |
+| Scroll reveal (`components/landing/ScrollReveal.tsx`) | `ColorField` (`intensity={0.5}`, `still`). |
+| Principles (`components/landing/Principles.tsx`) | `ColorField` (`intensity={0.6}`) + `KeyboardGraphic` behind tiles. |
+| Run it your way (`components/landing/RunItYourWay.tsx`) | No atmosphere primitives. |
+| Closing (`components/landing/FinalCTA.tsx`) | No atmosphere primitives. |
+| Footer (`components/landing/SiteFooter.tsx`) | Plain hairline/footer treatment. |
 
-- Composed of **three overlapping radial blobs** (600–1200px) blurred
-  `blur-[120px]`, drifting slowly on `fieldDriftA` / `fieldDriftB` (32–40s
-  loops, `transform` only).
-- Fades to the base background at top and bottom so adjacent sections blend with
-  **no hard seams**.
-- `tone` picks the palette. Section → tone mapping (from the brief):
+`DeveloperGrid` (`components/landing/DeveloperGrid.tsx`) uses `hairline-grid` /
+`dot-grid` and line-art visuals, but it is currently commented out in
+`app/page.tsx`.
 
-  | Section            | Field tone        |
-  | ------------------ | ----------------- |
-  | Hero               | coral + magenta   |
-  | Command palette    | neutral / coral   |
-  | Citations          | blue              |
-  | Source types       | per-card tints    |
-  | Agent              | green + teal      |
-  | Run it your way    | electric blue     |
-  | Principles         | neutral           |
-  | Closing            | coral             |
+---
 
-- Respects reduced motion: the global rule freezes the drift; the field still
-  renders as a static gradient (sections never go blank).
+## Primitives
 
-## Grain — `Grain.tsx`
+### Color field — `ColorField.tsx`
 
-One fixed full-page noise overlay (SVG `feTurbulence`), **4–7% opacity**,
-`mix-blend-mode: overlay`, above the content (`z-60`). Rendered once in the
-landing page shell. Heavier grain is added locally on the hero and closing
-ribbons via a second, denser overlay inside those components.
+`ColorField` renders a large, soft, blurred colour field behind section content.
 
-## Spotlights — `Spotlight.tsx` and `CursorGlowCard.tsx`
+- Composed of **three overlapping radial blobs** (large viewport-sized circles)
+  blurred with `blur-[120px]` / `blur-[130px]`.
+- Blobs drift slowly via CSS keyframes (`fieldDriftA` / `fieldDriftB`) using
+  `transform` only; drift is disabled when `still` is set.
+- Edges fade to the base background (`from-background/40 ... to-background/60`)
+  so adjacent sections blend without hard seams.
+- Props: `intensity` (opacity multiplier, default `1`) and `still` (disable
+  drift). There is no per-section `tone` prop in the current implementation; the
+  palette is fixed to the shared coral/neutral field values in the component.
+- Reduced motion is handled globally by `globals.css` (animations collapse), so
+  the field remains as a static gradient.
 
-- `Spotlight` — a large faint radial highlight that follows the pointer within a
-  section (hero, big panels). Pointer-only; no effect on touch.
-- `CursorGlowCard` (in `components/motion/`) — per-card pointer spotlight used by
-  the source cards and output tiles.
+### Grain — `Grain.tsx`
 
-Both write CSS custom properties on move and never trigger React re-renders.
+`Grain` is a fixed, full-page SVG noise overlay (`feTurbulence`) rendered once in
+the landing page shell.
 
-## Border beams — `BorderBeam.tsx`
+- Fixed position, `inset-0`, `z-[60]`, `pointer-events-none`.
+- Low-opacity overlay (`opacity-[0.05]`) with `mix-blend-overlay`.
+- No local heavier grain overlays are currently mounted in hero/closing.
 
-A travelling-light 1px ring: a conic gradient masked to the border box, rotating
-on `beamSpin` (4–6s). Used on the command palette frame, the active source card
-and the primary CTA. Subtle by contract — never a hard neon outline.
+### Particles — `Particles.tsx`
 
-## Particles — `Particles.tsx`
+`Particles` is a sparse canvas starfield for ambient depth.
 
-A sparse canvas starfield (60–120 points) with very slow upward drift and
-depth-based pointer parallax. Used in the hero, the product reveal and the
-closing section. DPR capped at 2, render loop pauses off-screen, and it does not
-mount at all under reduced motion.
+- Draws small drifting points with a DPR cap of 2.
+- Tracks pointer position for subtle depth/parallax (transform-like visual
+  offset, no React re-render loop).
+- Pauses rendering when off-screen via `IntersectionObserver`.
+- Returns `null` under `prefers-reduced-motion`.
+- Currently used only in the hero.
 
-## Glass layering
+### Border beam — `BorderBeam.tsx`
 
-Panels are translucent fills with backdrop blur, a 1px top highlight
-(`glass-top`, `inset 0 1px 0 rgba(255,255,255,0.06)`), a 1px inner stroke and a
-faint top-left reflection. Where it helps, two or three panels are stacked with
-a small depth offset (a dock under the palette, a chip above a card).
+`BorderBeam` is a subtle travelling-light 1px border treatment.
 
-## Vignette & falloff
+- A conic gradient masked to the border box, animated by `beamSpin` over the
+  CSS `--beam-angle` property.
+- Configurable `duration`, `color`, and `radius`.
+- Currently used on the command palette frame.
 
-Every section darkens toward its edges and lets the field fade to
-`--background`, so the page flows. The hero and closing add a stronger vignette
-plus a floor glow beneath the product mockup / ribbon.
+### Spotlight — `Spotlight.tsx`
 
-## Hairline grids
+`Spotlight` is a pointer-tracked radial highlight that writes CSS custom
+properties (`--sx`, `--sy`, `--so`) on move.
 
-`hairline-grid` and `dot-grid` utilities (in `globals.css`) back the FIG panels
-and principles tiles. Grid lines fade at the edges via a mask and draw in on
-section entry.
+- Pointer-only (`mouse`), no React re-render on movement.
+- Available as a primitive, but not currently mounted in the landing UI.
+
+### Keyboard graphic — `KeyboardGraphic.tsx`
+
+`KeyboardGraphic` is an atmospheric keyboard silhouette used behind product
+moments.
+
+- Renders rows of dim key caps with optional `litKeys` highlighting.
+- Supports overall `opacity` control.
+- Currently used in the command palette demo and principles section.
+
+### Section shell — `SectionShell.tsx`
+
+`SectionShell` is the shared section composition wrapper (eyebrow, two-tone
+heading, supporting copy, content slot). It is not a lighting effect itself, but
+it keeps section spacing/typography consistent so atmosphere layers sit behind a
+predictable layout.
+
+---
+
+## Related UI primitives
+
+### Cursor glow card — `components/motion/CursorGlowCard.tsx`
+
+`CursorGlowCard` paints a pointer-following radial glow via CSS variables. It is
+used by `components/common/GlowCard.tsx`, which provides the machined-glass card
+surface (`glass-top`, hairline border, blur) used in app UI cards (not the
+current landing source carousel).
+
+---
+
+## Base atmosphere & utilities (`globals.css`)
+
+- `body` applies a fixed, subtle coral radial background wash over the dark base.
+- `.glass-top` adds a 1px top highlight for translucent panels.
+- `.hairline-grid` and `.dot-grid` provide structural background patterns; grid
+  usage is currently present in `DeveloperGrid`.
+- `.edge-gradient` and `.sheen` exist as subtle accent utilities.
+- Motion tokens are mirrored in `src/lib/motion.ts` and CSS vars; animations use
+  tokenized durations/easings.
 
 ---
 
 ## Rules of thumb
 
-- **Animate `transform` and `opacity` only** (plus shader uniforms). Fields
-  drift with `transform`; beams rotate a CSS `@property` angle.
-- **One field per section.** Do not stack two competing atmospheres.
-- **Accent discipline:** coral is the hero/brand colour and appears at most once
-  or twice per viewport. Other sections lean on their own field tone as the
-  secondary accent.
-- **Contrast:** body text stays ≥ 4.5:1 against its local background, including
-  over fields and grain.
-- **Reduced motion:** every primitive degrades to a static, still-composed state.
-- **Print / no-JS:** fields are CSS and render; JS-only layers (particles,
-  shader) hide but never leave an empty block.
-- **No emojis** in any atmosphere copy, label or alt text.
+- **Animate `transform` and `opacity` only** (plus CSS custom-property-driven
+  beam angle). Color-field drift and beams follow this rule.
+- **One field per section.** Only add `ColorField` where a section needs a
+  dedicated wash.
+- **Accent discipline.** Coral remains the primary brand/focus accent; keep it
+  scarce (primary CTA/focus/brand moments), with neutral structure elsewhere.
+- **Contrast.** Body text must stay readable against local backgrounds/overlays.
+- **Reduced motion.** Global reduced-motion rules disable non-essential motion;
+  `Particles` does not mount when reduced motion is preferred.
+- **Layering.** Grain sits above page content; atmosphere layers sit behind
+  section content (`-z` / pointer-events-none).
+- **No emojis** in atmosphere/UI copy or labels.
+- **Keep docs in sync.** When wiring or removing an atmosphere primitive, update
+  this file to match the actual landing composition.
