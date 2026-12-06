@@ -39,7 +39,6 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
 
         <CommandGroup heading="Navigate">
           <CommandItem onSelect={() => run(() => go("/notebooks"))}>Notebooks</CommandItem>
-          <CommandItem onSelect={() => run(() => go("/sources"))}>Sources library</CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
             Ask &amp; Search
           </CommandItem>
@@ -47,9 +46,6 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
         </CommandGroup>
 
         <CommandGroup heading="Sources">
-          <CommandItem onSelect={() => run(() => go("/sources"))}>
-            Add source
-          </CommandItem>
           <CommandItem onSelect={() => run(() => go("/search"))}>
             Search sources
           </CommandItem>

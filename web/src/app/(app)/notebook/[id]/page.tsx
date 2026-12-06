@@ -16,6 +16,7 @@ import {
   useOutputs,
   useSettings,
   useSources,
+  useToggleSourceContext,
 } from "@/lib/hooks/use-workspace";
 
 export default function NotebookPage({
@@ -31,6 +32,7 @@ export default function NotebookPage({
   const { data: outputs = [] } = useOutputs(id);
   const { data: notes = [] } = useNotes(id);
   const { data: settings } = useSettings();
+  const toggleContext = useToggleSourceContext(id);
 
   const {
     activeSourceId,
@@ -46,19 +48,15 @@ export default function NotebookPage({
     [sources, activeSourceId]
   );
 
-  const chunkCount = useMemo(
-    () =>
-      sources.reduce(
-        (acc, s) => acc + (s.meta.pages ?? s.meta.words ?? s.meta.durationSec ?? 0),
-        0
-      ),
-    [sources]
-  );
+  const inContextCount = sources.filter((s) => s.inContext && s.status === "indexed").length;
+  const totalSources = sources.length;
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-[#040506]">
       <AppTopBar
         notebookName={notebook?.name}
+        inContextCount={inContextCount}
+        totalSources={totalSources}
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
@@ -66,7 +64,7 @@ export default function NotebookPage({
         {!leftCollapsed && (
           <>
             <div
-              className="hidden shrink-0 md:block"
+              className="hidden shrink-0 border-r border-hairline md:block"
               style={{ width: leftWidth }}
             >
               {isLoading ? (
@@ -74,21 +72,35 @@ export default function NotebookPage({
                   <span className="font-mono text-[11px] text-fg-tertiary">Loading…</span>
                 </div>
               ) : (
-                <SourcesPane sources={sources} onClose={toggleLeft} />
+                <SourcesPane
+                  sources={sources}
+                  onClose={toggleLeft}
+                  onToggleContext={(sourceId, inContext) =>
+                    toggleContext.mutate({ sourceId, inContext })
+                  }
+                />
               )}
             </div>
             <ResizeHandle side="left" />
           </>
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <ChatPanel notebookId={id} />
+        <div className="flex min-w-0 min-h-0 flex-1 flex-col">
+          <ChatPanel
+            notebookId={id}
+            notebookName={notebook?.name}
+            inContextCount={inContextCount}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
         </div>
 
         {!rightCollapsed && (
           <>
             <ResizeHandle side="right" />
-            <div className="hidden shrink-0 lg:block" style={{ width: rightWidth }}>
+            <div
+              className="hidden min-h-0 shrink-0 border-l border-hairline lg:block"
+              style={{ width: rightWidth }}
+            >
               {activeSource ? (
                 <SourceViewer source={activeSource} />
               ) : (
@@ -100,9 +112,16 @@ export default function NotebookPage({
       </div>
 
       <StatusBar
-        model={settings?.chatModel ?? "gpt-4o"}
-        chunkCount={chunkCount}
-        indexStatus="indexed"
+        model={settings?.chatModel ?? "No default model"}
+        chunkCount={inContextCount}
+        chunkLabel="in context"
+        indexStatus={
+          sources.some((s) => s.status === "processing")
+            ? "processing"
+            : sources.some((s) => s.status === "failed")
+              ? "failed"
+              : "indexed"
+        }
       />
 
       <AppCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

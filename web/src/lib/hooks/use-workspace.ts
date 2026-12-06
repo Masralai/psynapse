@@ -76,7 +76,7 @@ export function useNotes(notebookId: string) {
 }
 
 export function useModels() {
-  return useQuery({ queryKey: QUERY_KEYS.models, queryFn: api.listModels });
+  return useQuery({ queryKey: QUERY_KEYS.models, queryFn: () => api.listModels() });
 }
 
 export function useSettings() {
@@ -184,5 +184,26 @@ export function useRunTransformation() {
       id: string;
       inputText: string;
     }) => api.runTransformation(id, inputText),
+  });
+}
+
+export function useToggleSourceContext(notebookId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ sourceId, inContext }: { sourceId: string; inContext: boolean }) => {
+      return { sourceId, inContext };
+    },
+    onMutate: async ({ sourceId, inContext }) => {
+      const key = QUERY_KEYS.sources(notebookId);
+      await qc.cancelQueries({ queryKey: key });
+      const previous = qc.getQueryData<any[]>(key);
+      qc.setQueryData<any[]>(key, (old = []) =>
+        old.map((s) => (s.id === sourceId ? { ...s, inContext } : s))
+      );
+      return { previous, key };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.previous) qc.setQueryData(ctx.key, ctx.previous);
+    },
   });
 }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FilePdf, GlobeSimple, Microphone, NotePencil, YoutubeLogo } from "@phosphor-icons/react";
 import { mockAnswer, mockChunks, mockSources } from "@/lib/mock/data";
-import { StatusDot } from "@/components/app/StatusDot";
+
 
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { appMotion } from "@/lib/motion";
@@ -189,7 +189,7 @@ export function ProductMockup({
                     <Icon size={12} weight="regular" />
                   </span>
                   <span className="truncate">{s.title}</span>
-                  <StatusDot status={s.status} className="ml-auto" />
+                 
                 </li>
               );
             })}

@@ -118,14 +118,21 @@ function inferSourceType(source: ApiSource): Source["type"] {
 }
 
 function mapSource(source: ApiSource, notebookId?: string): Source {
-  const origin = source.asset?.url ?? (source.asset?.file_path?.split("/").pop() || undefined);
+  const filePath = source.asset?.file_path ?? undefined;
+  const origin =
+    source.asset?.url ??
+    (filePath ? filePath.split("/").pop() || undefined : undefined);
   const statusRaw = (source.status ?? "").toLowerCase();
   const status: Source["status"] =
-    statusRaw === "completed" || source.embedded ? "indexed"
-    : statusRaw === "running" || statusRaw === "processing" ? "processing"
-    : statusRaw === "queued" || statusRaw === "new" ? "queued"
-    : statusRaw === "failed" ? "failed"
-    : "indexed";
+    statusRaw === "completed" || source.embedded
+      ? "indexed"
+      : statusRaw === "running" || statusRaw === "processing"
+        ? "processing"
+        : statusRaw === "queued" || statusRaw === "new"
+          ? "queued"
+          : statusRaw === "failed"
+            ? "failed"
+            : "indexed";
   return {
     id: source.id,
     notebookId: notebookId ?? source.notebooks?.[0] ?? "",

@@ -61,15 +61,7 @@ export function StreamingAnswer({
             {isStreaming && !finalAnswer ? (
               <span className="animate-pulse">Working…</span>
             ) : (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="grid size-3.5 place-items-center rounded-[3px] border border-[var(--ok)] bg-[var(--ok)]/15 font-mono text-[9px] leading-none text-[var(--ok)]"
-                >
-                  ✓
-                </span>
-                Final answer
-              </>
+              <span>Final answer</span>
             )}
           </div>
 

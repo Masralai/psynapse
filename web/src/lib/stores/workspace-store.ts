@@ -2,14 +2,14 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 export type PaneKey = "sources" | "chat" | "studio";
+export type RightPanelTab = "evidence" | "studio" | "notes";
 
 interface WorkspaceState {
-  /** Which source is open in the viewer. */
   activeSourceId: string | null;
-  /** Chunk to scroll to + highlight (set when a citation is clicked). */
   activeChunkId: string | null;
-  /** Increment to re-trigger the highlight animation on the same chunk. */
   highlightNonce: number;
+  activeCitationMarker: number | null;
+  rightTab: RightPanelTab;
 
   leftCollapsed: boolean;
   rightCollapsed: boolean;
@@ -17,8 +17,9 @@ interface WorkspaceState {
   rightWidth: number;
 
   setActiveSource: (id: string | null) => void;
-  focusCitation: (sourceId: string, chunkId: string) => void;
+  focusCitation: (sourceId: string, chunkId: string, marker?: number) => void;
   clearHighlight: () => void;
+  setRightTab: (tab: RightPanelTab) => void;
 
   toggleLeft: () => void;
   toggleRight: () => void;
@@ -32,31 +33,49 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       activeSourceId: null,
       activeChunkId: null,
       highlightNonce: 0,
+      activeCitationMarker: null,
+      rightTab: "evidence",
 
       leftCollapsed: false,
       rightCollapsed: false,
-      leftWidth: 300,
-      rightWidth: 320,
+      leftWidth: 280,
+      rightWidth: 340,
 
       setActiveSource: (id) =>
-        set({ activeSourceId: id, activeChunkId: null }),
+        set((s) => ({
+          activeSourceId: id,
+          activeChunkId: null,
+          activeCitationMarker: null,
+          rightTab: "evidence",
+          rightCollapsed: id ? false : s.rightCollapsed,
+        })),
 
-      focusCitation: (sourceId, chunkId) =>
+      focusCitation: (sourceId, chunkId, marker) =>
         set((s) => ({
           activeSourceId: sourceId,
           activeChunkId: chunkId,
+          activeCitationMarker: marker ?? s.activeCitationMarker,
           highlightNonce: s.highlightNonce + 1,
+          rightTab: "evidence",
+          rightCollapsed: false,
         })),
 
-      clearHighlight: () => set({ activeChunkId: null }),
-
+      clearHighlight: () => set({ activeChunkId: null, activeCitationMarker: null }),
+      setRightTab: (tab) => set({ rightTab: tab, rightCollapsed: false }),
       toggleLeft: () => set((s) => ({ leftCollapsed: !s.leftCollapsed })),
       toggleRight: () => set((s) => ({ rightCollapsed: !s.rightCollapsed })),
-      setLeftWidth: (px) =>
-        set({ leftWidth: Math.min(480, Math.max(220, px)) }),
-      setRightWidth: (px) =>
-        set({ rightWidth: Math.min(480, Math.max(240, px)) }),
+      setLeftWidth: (px) => set({ leftWidth: Math.min(480, Math.max(220, px)) }),
+      setRightWidth: (px) => set({ rightWidth: Math.min(520, Math.max(280, px)) }),
     }),
-    { name: "psynapse-workspace" }
+    {
+      name: "psynapse-workspace",
+      partialize: (s) => ({
+        leftCollapsed: s.leftCollapsed,
+        rightCollapsed: s.rightCollapsed,
+        leftWidth: s.leftWidth,
+        rightWidth: s.rightWidth,
+        rightTab: s.rightTab,
+      }),
+    }
   )
 );
