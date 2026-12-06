@@ -1,168 +1,170 @@
+# Psynapse — Python (FastAPI/uv) + Next.js (web/) + SurrealDB/Docker.
+# Scoped to what this repo actually generates; tracked docs, examples,
+# redesign references (web/redesign/), and lockfiles (uv.lock,
+# web/package-lock.json) are never ignored.
+#
+# Build output from the root Dockerfile (Next.js app + API baked in
+# together; see Makefile/CI) lives under web/, so JS artifacts are
+# anchored there instead of at the repo root.
+
+# ---- Secrets & local environment ---------------------------------------
+# .env.example / *.example stay tracked because they hold placeholders,
+# not secrets. docker.env is the compose override env file.
 .env
-prompts/patterns/user/
-/notebooks/
-data/
-.uploads/
-sqlite-db/
-surreal-data/
-docker.env
-notebook_data/
-# Python-specific
-*.py[cod]
-__pycache__/
-*.so
-# Markdown: README is the only one we publish; local notes stay untracked.
-
-!/README.md
-*.txt
-
-*.pdf
-temp/
+.env.*
+!.env.example
+*.local.yml
 google-credentials.json
-# Distribution / packaging
+
+# ---- Python (uv + pytest + ruff + mypy) ---------------------------------
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+env/
+venv/
+ENV/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.tox/
+.nox/
+*.egg-info/
 .Python
 build/
-develop-eggs/
 dist/
 downloads/
 eggs/
 .eggs/
-/lib/
-/lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
 .installed.cfg
 *.egg
 
-# PyInstaller
-*.manifest
-*.spec
-
-# Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.py,cover
-.hypothesis/
-.pytest_cache/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# IPython
+# Jupyter / IPython (dev-dependency group "notebooks" exists, but there
+# are no tracked notebooks in this repo)
+*.ipynb
+.ipynb_checkpoints/
 profile_default/
 ipython_config.py
 
-# Environments
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+# ---- Next.js / web (-> web/.next, node_modules, test-results) ----------
+web/node_modules/
+web/.next/
+web/out/
+web/dist/
+web/build/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+web/.turbo/
+web/coverage/
+web/test-results/
+# the only tracked file in there is the last-run summary
+!web/test-results/.last-run.json
+.pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# PyCharm
-.idea/
+# ---- Terraform (infra/azure/terraform) ---------------------------------
+# State, plans, and variable values can contain provider secrets.
+# Only *.example inputs are tracked.
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfplan
+infra/**/terraform.tfvars
+infra/**/terraform.tfvars.json
+infra/**/crash.log
+infra/**/crash.*.log
+infra/**/*.pem
+infra/**/*.key
 
-# VS Code
+# ---- Devtool & agent local state ---------------------------------------
 .vscode/
-
-# Spyder project settings
-.spyderproject
-.spyproject
-
-# Rope project settings
-.ropeproject
-
-# mkdocs documentation
-/site
-
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
-
-# Pyre type checker
-.pyre/
-
-# pytype static type analyzer
-.pytype/
-
-# Cython debug symbols
-cython_debug/
-
-# macOS
+.idea/
+.spyderproject/
+.spyproject/
 .DS_Store
-
-# Windows
 Thumbs.db
 ehthumbs.db
 desktop.ini
-
-# Linux
 *~
-
-# Log files
+*.swp
+*.swo
 *.log
+*.pem
 
-# Database files
-*.db
-*.sqlite3
-
-.quarentena
-
-claude-logs/
-.claude/sessions
-**/claude-logs
-
-
-docs/custom_gpt
-doc_exports/
-
-specs/
-# .claude: personal state stays local; skills and agents are shared project tooling
+# Command Code — personal state only; shared skills/agents are tracked.
+.commandcode/
+# Claude — personal state only; shared skills/agents are tracked.
 .claude/*
 !.claude/skills
 !.claude/agents
-.sisyphus
-
-.playwright-mcp/
-
-
-
-*.local.yml
-**/*.local.md
+.claude/sessions
+claude-logs/
+**/claude-logs
+.sisyphus/
 .harness/
-
+.playwright-mcp/
 .mcp.json
-
-# Local Docker Compose override (auto-merged by `docker compose up`).
-# Use it for host-specific tweaks like re-exposing the SurrealDB port;
-# see docker-compose.override.yml.example.
-docker-compose.override.yml
-
-# Local QA/debug artifacts
-screenshot-*.png
-history.txt
-
-# oss-maintainer local state
+.oss-maintainer
 .maintainer/profile.local.toml
 .maintainer/state/
- 
-# Command Code local state 
-.commandcode/ 
+
+# ---- Docker local state --------------------------------------------------
+# docker-compose.yml is tracked; override/example files are fine to track.
+# Host bind-mounts and runtime data belong here:
+docker-compose.override.yml
+docker-compose.override.yaml
+docker.env
+surreal-data/
+surreal_data/
+mydata/
+sqlite-db/
+notebook_data/
+# Legacy / sample data dirs (no tracked data lives in them)
+# Anchored to repo root so psynapse/ packages are never affected.
+/data/
+/notebooks/
+/uploads/
+# Databases (SurrealDB/RocksDB/SQLite store data under the dirs above;
+# these catch stray local files but keep migrations/tests untouched)
+*.db
+*.sqlite3
+*.surql
+
+# ---- App runtime / user data (never tracked) ---------------------------
+# User patterns/outputs and imported books stay local. Repo-root
+# data/ and uploads/ are already anchored above.
+prompts/patterns/user/
+# Imported content
+*.pdf
+
+# ---- Local scratch / QA ------------------------------------------------
+temp/
+tmp/
+.scratch/
+screenshot-*.png
+history.txt
+/doc_exports/
+docs/custom_gpt
+specs/
+
+# ---- MkDocs / Pyre / pytype (kept for compatibility) --------------------
+/site
+.pyre/
+.pytype/
+cython_debug/
+
+# ---- PyInstaller (not used by this repo's Dockerfile) -------------------
+*.manifest
+*.spec
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ---- macOS/Windows/Linux leftovers -------------------------------------
+*.orig
