@@ -46,6 +46,12 @@ services:
       - SURREAL_NAMESPACE=psynapse
       - SURREAL_DATABASE=psynapse
 
+      # Hosted web split (Vercel/web UI -> this API): set the web origin(s).
+      # Leave unset for local/same-host use.
+      - CORS_ORIGINS=${CORS_ORIGINS:-}
+      # 1-day retention window for the operator-run cleanup script.
+      - PSYNAPSE_RETENTION_HOURS=${PSYNAPSE_RETENTION_HOURS:-24}
+
       # OPTIONAL: heavy extraction runtimes, installed on first startup when
       # enabled (downloads are cached on the ./notebook_data volume, so only the
       # first boot is slow). See docs/5-CONFIGURATION/environment-reference.md.
