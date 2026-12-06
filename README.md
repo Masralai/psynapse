@@ -1,6 +1,6 @@
 # Psynapse
 
-An open-source, self-hosted research assistant inspired by Google NotebookLM. Collect documents, web pages, and audio/video into notebooks, then search them and chat across your sources with cited answers — plus generated podcasts and reusable transformations.
+An open-source, self-hosted research assistant. Collect documents, web pages, and audio/video into notebooks, then search them and chat across your sources with cited answers — plus generated podcasts and reusable transformations.
 
 - **Backend:** FastAPI + LangGraph, backed by SurrealDB
 - **Frontend:** Next.js (App Router) + React + Tailwind CSS
