@@ -145,6 +145,16 @@ uv run python scripts/retention_cleanup.py --retention-hours 24
 
 Run it via cron/systemd timer on the backend host (daily). Also configure log rotation and disk monitoring; cleanup failures can fill disk.
 
+### Hosted smoke checklist (manual)
+
+- Web loads `/notebooks` against hosted backend (no mock mode).
+- Create/open/archive/delete notebook works.
+- Open `/notebook/demo` (demo entry path) and confirm seeded demo content loads.
+- In Settings, save a provider key, test connection, discover/register a model, set default chat model.
+- Run one notebook chat question and confirm streamed answer/error is actionable.
+- Verify browser network calls succeed cross-origin (CORS) and no secrets appear in responses/logs.
+- Run retention cleanup (`--dry-run`, then real) and confirm disk/volume growth is bounded.
+
 ## Project layout
 
 ```

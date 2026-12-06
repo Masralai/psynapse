@@ -39,18 +39,35 @@ Blocker / not fully verified:
 
 Status: code-complete for slice scope, pending live smoke + environment test dependency fix.
 
-## Slice 3 (next): Retention/hosting docs + cleanup procedure
-Needed:
-- Document 1-day retention expectation, daily cleanup/runbook, VPS baseline, CORS/env wiring for Vercel web + hosted backend.
-- Add a minimal operator-run cleanup script/command for expired data/files (safe by default, documented).
-- Update README/.env docs.
+## Slice 3 (completed): Retention/hosting docs + cleanup procedure
+Changes:
+- Added operator cleanup script `scripts/retention_cleanup.py` (dry-run supported, `PSYNAPSE_RETENTION_HOURS` default 24). Hardened it to use domain deletes for notebooks/notes/sources/chat sessions so embeddings/insights/relations/uploaded source files are cleaned via existing domain logic; orphan expired records are deleted only when not linked to notebooks, and orphan upload files are removed only when unreferenced and older than cutoff.
+- Documented 1-day retention requirement + cron/systemd runbook, log-rotation/disk-monitoring note, Vercel→hosted-backend wiring (`NEXT_PUBLIC_API_URL` or Next `/api` proxy), required CORS/env vars, and VPS baseline in `README.md`; added env comments in `.env.example`.
+- Added `CORS_ORIGINS` and `PSYNAPSE_RETENTION_HOURS` passthrough to `docker-compose.yml` for the supported single-box deploy path.
+- Added `tests/test_retention_cleanup_script.py`.
 
-Status: pending.
+Validation:
+- `uv run pytest tests/test_retention_cleanup_script.py -q` (pass)
+- `uv run python -m py_compile scripts/retention_cleanup.py` (pass)
+- `uv run ruff check scripts/retention_cleanup.py tests/test_retention_cleanup_script.py` (pass)
 
-## Risks / follow-ups
-- Workspace “Add source”/notes editing are still mostly local placeholders; notebooks list/open/chat/demo now have real-backend paths.
-- Full frontend typecheck/build not run yet in this slice (node_modules not installed in repo). Run before final commit.
-- Provider-key UI and retention cleanup still required by spec.
+Status: done (manual/operator-run cleanup path). No in-process scheduler was added (would require product/lifecycle decision); run via cron/systemd timer as documented.
+
+## Slice 5 (completed): Demo-route backend contract fixes (for hosted web/e2e)
+Changes:
+- Fixed demo notebook resolution gaps in backend API: `POST /api/notebooks/{id}/chat` now resolves `demo` (so the web demo notebook chat SSE works when `notebookId="demo"`), and notebook source link/unlink endpoints now resolve `demo` IDs too.
+- Added focused API tests for demo chat resolution and demo notebook source link/unlink.
+
+Validation:
+- `uv run pytest tests/test_notebooks_demo_api.py tests/test_chat_routers_characterization.py -q` (pass)
+- `uv run ruff check api/routers/chat.py api/routers/notebooks.py tests/test_notebooks_demo_api.py tests/test_chat_routers_characterization.py` (pass)
+
+## Risks / follow-ups (remaining for spec)
+- **Live hosted smoke still needed (e2e/ops):** Vercel web → hosted backend with real CORS/env (`CORS_ORIGINS`, `NEXT_PUBLIC_API_URL` or Next rewrite), `/notebooks` CRUD/open flows, demo notebook flow, and “set provider key then run a simple AI action”.
+- **Provider-key/default-model UX in web UI:** backend APIs exist; the Settings UI still needs the full model-discovery/default-model selection flow and clearer empty-state guidance (UI agent territory).
+- **Retention automation:** script/runbook exists, but no built-in scheduled purge in the app/worker; operators must run cron/systemd timer.
+- **Workspace limits:** add-source ingestion/notes editing/studio generation remain partial in web workspace (separate scope from this backend slice).
+- **Unrelated dirty files in worktree** (left untouched): `web/ATMOSPHERE.md`, `web/src/app/(app)/notebooks/page.tsx`, `web/src/components/app/AppSidebar.tsx`, `web/src/components/app/AppTopBar.tsx`, `web/src/lib/stores/workspace-store.ts`, `infra/`, `web/redesign/`, `web/src/components/app/EvidencePanel.tsx`.
 
 ## Slice 4: Notebooks UI redesign (command-first workspace)
 Changes:
@@ -81,3 +98,19 @@ Behavior/compat notes:
 Validation:
 - `cd web && npx tsc --noEmit --pretty false` (pass)
 - `cd web && npx vitest run src/lib/api/client.test.ts src/lib/api/endpoints.library.test.ts` (pass, 3 tests)
+## Slice 5 (this pass): notebooks redesign pass using web/redesign references
+Changes:
+- Reworked `/notebooks` home to match `web/redesign/Home — cover grid-html/Main.dc.html`: command-first hero, large “ask across every notebook” search/command bar, cover-mosaic notebook cards, grid/list toggle, recent section, dashed create card, and keyboard shortcuts (`/` filter, `⌘K` command palette, `⌘N` new notebook).
+- Reworked `/notebook/[id]` workspace to match `web/redesign/Notebook workspace-html/Workspace.dc.html`: breadcrumb top bar with context count, redesigned sources pane (search, context toggle dots, status states, add-source affordance), chat empty/answer/composer layout, and studio panel (actions + saved outputs/notes tabs).
+- Kept existing behavior: notebook create/archive/delete/open flows, source selection/viewer, chat streaming/stop, citation chips, notes editing, command palette navigation.
+- Added an optimistic local-only source-context toggle in the workspace query cache (`useToggleSourceContext`) because no backend toggle endpoint exists; toggle state is not persisted across reload.
+
+Validation:
+- `cd web && npx tsc --noEmit --pretty false` — no errors in touched notebooks/workspace files; remaining errors are pre-existing unrelated files (`src/components/app/SettingsPanel.tsx`, `src/lib/api/endpoints.ts`, `src/components/app/CitationChip.test.tsx`).
+- `cd web && npx vitest run src/lib/api/client.test.ts src/lib/api/endpoints.library.test.ts` — pass (2 files, 3 tests).
+
+Notes/caveats:
+- Studio action buttons are visual affordances only (no generation backend wired).
+- “Add source” routes to `/sources` (no new ingestion flow).
+- Shared app sidebar/layout was left intact to avoid regressions on other routes.
+
