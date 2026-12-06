@@ -524,7 +524,12 @@ async def get_sources(
         params: dict[str, Any] = {"limit": limit, "offset": offset}
         if notebook_id:
             # Verify notebook exists first
-            notebook = await Notebook.get(notebook_id)
+            if notebook_id == "demo":
+                from api.routers.notebooks import _ensure_demo_notebook
+                notebook = await _ensure_demo_notebook()
+                notebook_id = str(notebook.id)
+            else:
+                notebook = await Notebook.get(notebook_id)
             if not notebook:
                 raise HTTPException(status_code=404, detail="Notebook not found")
 
@@ -1311,6 +1316,62 @@ async def delete_source(source_id: str):
     except Exception as e:
         logger.error(f"Error deleting source {source_id}: {str(e)}")
         raise HTTPException(status_code=500, detail="Error deleting source")
+
+
+@router.get("/sources/{source_id}/chunks", response_model=List[dict])
+async def get_source_chunks(source_id: str):
+    """Return simple text chunks for the web source viewer."""
+    try:
+        source = await Source.get(source_id)
+        if not source:
+            raise HTTPException(status_code=404, detail="Source not found")
+        text = source.full_text or ""
+        if not text.strip():
+            return []
+        # lightweight chunking by paragraphs/size for preview
+        chunks = []
+        buf = []
+        size = 0
+        idx = 0
+        def flush():
+            nonlocal idx, buf, size
+            if not buf:
+                return
+            chunk_text = "\n".join(buf).strip()
+            if not chunk_text:
+                buf = []
+                size = 0
+                return
+            idx += 1
+            chunks.append({
+                "id": f"{source_id}:chunk:{idx}",
+                "sourceId": str(source.id),
+                "ref": f"c#{idx}",
+                "text": chunk_text[:2000],
+            })
+            buf = []
+            size = 0
+        for para in text.replace("\r\n", "\n").split("\n\n"):
+            para = para.strip()
+            if not para:
+                continue
+            if size + len(para) > 1200 and buf:
+                flush()
+            buf.append(para)
+            size += len(para)
+            if size >= 1200:
+                flush()
+        flush()
+        return chunks[:40]
+    except HTTPException:
+        raise
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Source not found")
+    except OpenNotebookError:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching source chunks: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching source chunks")
 
 
 @router.get("/sources/{source_id}/insights", response_model=List[SourceInsightResponse])

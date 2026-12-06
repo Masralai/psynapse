@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { ask, type ChatStreamEvent } from "@/lib/api/endpoints";
+import { USE_MOCK } from "@/lib/api/client";
 import { buildMockConversation } from "@/lib/mock/data";
 import type { ChatMessage, Citation, ToolStep } from "@/lib/types";
 
@@ -14,7 +15,7 @@ const uid = (p: string) => `${p}-${Date.now()}-${idc++}`;
  */
 export function useChat(notebookId: string) {
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    buildMockConversation()
+    USE_MOCK ? buildMockConversation() : []
   );
   const [isStreaming, setIsStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -51,10 +52,11 @@ export function useChat(notebookId: string) {
         }
       } catch (err) {
         if ((err as Error).name !== "AbortError") {
+          const message = err instanceof Error ? err.message : "Something went wrong.";
           setMessages((prev) =>
             prev.map((m) =>
               m.id === assistantId
-                ? { ...m, streaming: false, content: m.content || "Something went wrong." }
+                ? { ...m, streaming: false, content: m.content || message || "Something went wrong." }
                 : m
             )
           );
@@ -107,6 +109,13 @@ function applyEvent(
             toolSteps: (m.toolSteps ?? []).map((s) => ({ ...s, status: "done" as const })),
           };
         }
+        case "error":
+          return {
+            ...m,
+            streaming: false,
+            content: m.content || evt.message || "Something went wrong.",
+            toolSteps: (m.toolSteps ?? []).map((s) => ({ ...s, status: "done" as const })),
+          };
         case "done":
           return {
             ...m,

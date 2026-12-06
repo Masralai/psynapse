@@ -1,9 +1,12 @@
 import asyncio
+import json
 import traceback
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import StreamingResponse
+from langchain_core.messages import HumanMessage
 from langchain_core.runnables import RunnableConfig
 from loguru import logger
 from pydantic import BaseModel, Field
@@ -107,7 +110,11 @@ async def get_sessions(notebook_id: str = Query(..., description="Notebook ID"))
     """Get all chat sessions for a notebook."""
     try:
         # Get notebook to verify it exists
-        notebook = await Notebook.get(notebook_id)
+        if notebook_id == "demo":
+            from api.routers.notebooks import _ensure_demo_notebook
+            notebook = await _ensure_demo_notebook()
+        else:
+            notebook = await Notebook.get(notebook_id)
         if not notebook:
             raise HTTPException(status_code=404, detail="Notebook not found")
 
@@ -152,7 +159,12 @@ async def create_session(request: CreateSessionRequest):
     """Create a new chat session."""
     try:
         # Verify notebook exists
-        notebook = await Notebook.get(request.notebook_id)
+        if request.notebook_id == "demo":
+            from api.routers.notebooks import _ensure_demo_notebook
+            notebook = await _ensure_demo_notebook()
+            request.notebook_id = str(notebook.id)
+        else:
+            notebook = await Notebook.get(request.notebook_id)
         if not notebook:
             raise HTTPException(status_code=404, detail="Notebook not found")
 
@@ -400,12 +412,83 @@ async def execute_chat(request: ExecuteChatRequest):
         raise HTTPException(status_code=500, detail=f"Error executing chat: {str(e)}")
 
 
+
+class NotebookChatRequest(BaseModel):
+    message: str = Field(..., description="User message")
+    model_override: Optional[str] = None
+
+
+def _notebook_context_config(notebook_sources, notebook_notes):
+    return {
+        "sources": {str(s.id): "full content" for s in notebook_sources if s.id},
+        "notes": {str(n.id): "full content" for n in notebook_notes if n.id},
+    }
+
+
+async def _stream_notebook_chat(notebook_id: str, message: str, model_override: Optional[str] = None):
+    try:
+        notebook = await Notebook.get(notebook_id)
+        if not notebook:
+            yield f"data: {json.dumps({'type': 'error', 'message': 'Notebook not found'})}\n\n"
+            return
+
+        context_config = _notebook_context_config(await notebook.get_sources(), await notebook.get_notes())
+        context_data, _ = await build_notebook_context(notebook, context_config)
+
+        session = ChatSession(title=f"Notebook chat {notebook_id}")
+        await session.save()
+        await session.relate_to_notebook(str(notebook.id))
+
+        state_values = {
+            "messages": [HumanMessage(content=message, id=str(uuid4()))],
+            "context": context_data,
+            "notebook": notebook,
+            "model_override": model_override,
+        }
+
+        result = await asyncio.to_thread(
+            invoke_chat_turn,
+            chat_graph,
+            state_values,
+            RunnableConfig(configurable={"thread_id": str(session.id), "model_id": model_override}),
+            state_values["messages"][0],
+        )
+
+        messages = result.get("messages", [])
+        ai_text = ""
+        if messages:
+            last = messages[-1]
+            if getattr(last, "type", None) == "ai":
+                ai_text = last.content if hasattr(last, "content") else str(last)
+        # stream in chunks
+        for i in range(0, len(ai_text), 120):
+            yield f"data: {json.dumps({'type': 'ai_message', 'content': ai_text[i:i+120]})}\n\n"
+            await asyncio.sleep(0)
+        yield f"data: {json.dumps({'type': 'complete'})}\n\n"
+    except Exception as e:
+        logger.error(f"Notebook chat stream error: {e}")
+        yield f"data: {json.dumps({'type': 'error', 'message': str(e)[:300]})}\n\n"
+
+
+@router.post("/notebooks/{notebook_id}/chat")
+async def notebook_chat(notebook_id: str, request: NotebookChatRequest):
+    """Simple streaming chat endpoint used by the web workspace."""
+    return StreamingResponse(
+        _stream_notebook_chat(notebook_id, request.message, request.model_override),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "Connection": "keep-alive", "X-Accel-Buffering": "no"},
+    )
+
 @router.post("/chat/context", response_model=BuildContextResponse)
 async def build_context(request: BuildContextRequest):
     """Build context for a notebook based on context configuration."""
     try:
         # Verify notebook exists
-        notebook = await Notebook.get(request.notebook_id)
+        if request.notebook_id == "demo":
+            from api.routers.notebooks import _ensure_demo_notebook
+            notebook = await _ensure_demo_notebook()
+        else:
+            notebook = await Notebook.get(request.notebook_id)
         if not notebook:
             raise HTTPException(status_code=404, detail="Notebook not found")
 

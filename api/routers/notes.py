@@ -23,8 +23,11 @@ async def get_notes(
         if notebook_id:
             # Get notes for a specific notebook
             from psynapse.domain.notebook import Notebook
-
-            notebook = await Notebook.get(notebook_id)
+            if notebook_id == "demo":
+                from api.routers.notebooks import _ensure_demo_notebook
+                notebook = await _ensure_demo_notebook()
+            else:
+                notebook = await Notebook.get(notebook_id)
             notes = await notebook.get_notes()
         else:
             # Get all notes
@@ -93,7 +96,12 @@ async def create_note(note_data: NoteCreate):
             from psynapse.domain.notebook import Notebook
 
             # Verify the notebook exists (raises NotFoundError -> 404)
-            await Notebook.get(note_data.notebook_id)
+            if note_data.notebook_id == "demo":
+                from api.routers.notebooks import _ensure_demo_notebook
+                nb = await _ensure_demo_notebook()
+                note_data.notebook_id = str(nb.id)
+            else:
+                await Notebook.get(note_data.notebook_id)
             await new_note.add_to_notebook(note_data.notebook_id)
 
         return NoteResponse(

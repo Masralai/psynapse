@@ -1,13 +1,14 @@
 /**
  * Thin fetch wrapper. The app talks to the Next.js `/api/*` rewrite, which
- * proxies to the Rust backend (apps/api) at localhost:5055 in production /
- * self-host. When NEXT_PUBLIC_PSYNAPSE_MOCK !== "false", no network call is
- * made — the mock adapter in endpoints.ts serves data instead.
+ * proxies to the FastAPI backend at localhost:5055 in development/self-host.
+ * Real backend mode is the default for the hosted web experience; set
+ * NEXT_PUBLIC_PSYNAPSE_MOCK=true only for local UI-only mock demos.
  */
 
-export const USE_MOCK = process.env.NEXT_PUBLIC_PSYNAPSE_MOCK !== "false";
+export const USE_MOCK = process.env.NEXT_PUBLIC_PSYNAPSE_MOCK === "true";
 
-const BASE = "/api";
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const BASE = API_BASE ? `${API_BASE}/api` : "/api";
 
 export class ApiError extends Error {
   constructor(

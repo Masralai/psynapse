@@ -49,7 +49,8 @@ export async function listNotebooks(archived?: boolean): Promise<Notebook[]> {
       : all.filter((n) => n.archived === archived);
   }
   const qs = archived === undefined ? "" : `?archived=${archived}`;
-  return request<Notebook[]>(`/notebooks${qs}`);
+  const rows = await request<ApiNotebook[]>(`/notebooks${qs}`);
+  return rows.map(mapNotebook);
 }
 
 export async function getNotebook(id: string): Promise<Notebook> {
@@ -57,7 +58,95 @@ export async function getNotebook(id: string): Promise<Notebook> {
     await delay(80);
     return mockStore.notebooks().find((n) => n.id === id) ?? mockNotebooks[0];
   }
-  return request<Notebook>(`/notebooks/${id}`);
+  const row = await request<ApiNotebook>(`/notebooks/${encodeURIComponent(id)}`);
+  return mapNotebook(row);
+}
+
+type ApiNotebook = {
+  id: string;
+  name: string;
+  description: string;
+  archived: boolean;
+  created: string;
+  updated: string;
+  source_count: number;
+  note_count: number;
+};
+
+type ApiSource = {
+  id: string;
+  title?: string | null;
+  asset?: { url?: string | null; file_path?: string | null } | null;
+  status?: string | null;
+  created?: string | null;
+  updated?: string | null;
+  embedded?: boolean;
+  embedded_chunks?: number;
+  notebooks?: string[] | null;
+};
+
+type ApiNote = {
+  id: string;
+  title?: string | null;
+  content?: string | null;
+  created: string;
+  updated: string;
+};
+
+function mapNotebook(n: ApiNotebook): Notebook {
+  return {
+    id: n.id,
+    name: n.name,
+    description: n.description ?? "",
+    archived: !!n.archived,
+    created: n.created,
+    updated: n.updated,
+    sourceCount: n.source_count ?? 0,
+    noteCount: n.note_count ?? 0,
+  };
+}
+
+function inferSourceType(source: ApiSource): Source["type"] {
+  const url = source.asset?.url?.toLowerCase() ?? "";
+  const file = source.asset?.file_path?.toLowerCase() ?? "";
+  if (url.includes("youtube.com") || url.includes("youtu.be")) return "youtube";
+  if (file.endsWith(".mp3") || file.endsWith(".wav") || file.endsWith(".m4a") || file.endsWith(".ogg")) return "audio";
+  if (file.endsWith(".pdf")) return "pdf";
+  if (url) return "web";
+  if (file) return "pdf";
+  return "note";
+}
+
+function mapSource(source: ApiSource, notebookId?: string): Source {
+  const origin = source.asset?.url ?? (source.asset?.file_path?.split("/").pop() || undefined);
+  const statusRaw = (source.status ?? "").toLowerCase();
+  const status: Source["status"] =
+    statusRaw === "completed" || source.embedded ? "indexed"
+    : statusRaw === "running" || statusRaw === "processing" ? "processing"
+    : statusRaw === "queued" || statusRaw === "new" ? "queued"
+    : statusRaw === "failed" ? "failed"
+    : "indexed";
+  return {
+    id: source.id,
+    notebookId: notebookId ?? source.notebooks?.[0] ?? "",
+    type: inferSourceType(source),
+    title: source.title || "Untitled source",
+    origin,
+    status,
+    meta: source.embedded_chunks ? { words: source.embedded_chunks } : {},
+    inContext: true,
+    addedAt: source.created ?? source.updated ?? new Date().toISOString(),
+  };
+}
+
+function mapNote(note: ApiNote, notebookId: string): Note {
+  return {
+    id: note.id,
+    notebookId,
+    title: note.title || (note.content ? note.content.slice(0, 60) : "Untitled note"),
+    done: false,
+    updatedAt: note.updated ?? note.created,
+  };
 }
 
 export async function listSources(notebookId: string): Promise<Source[]> {
@@ -65,7 +154,8 @@ export async function listSources(notebookId: string): Promise<Source[]> {
     await delay(140);
     return mockStore.sources().filter((s) => s.notebookId === notebookId);
   }
-  return request<Source[]>(`/notebooks/${notebookId}/sources`);
+  const rows = await request<any[]>(`/sources?notebook_id=${encodeURIComponent(notebookId)}`);
+  return rows.map((r) => mapSource(r, notebookId));
 }
 
 export async function listAllSources(): Promise<Source[]> {
@@ -73,7 +163,8 @@ export async function listAllSources(): Promise<Source[]> {
     await delay(100);
     return mockStore.sources();
   }
-  return request<Source[]>("/sources");
+  const rows = await request<any[]>("/sources");
+  return rows.map((r) => mapSource(r));
 }
 
 export async function getChunks(sourceId: string): Promise<Chunk[]> {
@@ -81,7 +172,14 @@ export async function getChunks(sourceId: string): Promise<Chunk[]> {
     await delay(80);
     return chunksForSource(sourceId);
   }
-  return request<Chunk[]>(`/sources/${sourceId}/chunks`);
+  const rows = await request<any[]>(`/sources/${encodeURIComponent(sourceId)}/chunks`);
+  return rows.map((r) => ({
+    id: r.id,
+    sourceId: r.sourceId ?? r.source_id ?? sourceId,
+    ref: r.ref ?? "chunk",
+    page: r.page,
+    text: r.text ?? "",
+  }));
 }
 
 export async function listOutputs(notebookId: string): Promise<Output[]> {
@@ -89,7 +187,16 @@ export async function listOutputs(notebookId: string): Promise<Output[]> {
     await delay(90);
     return mockOutputs.filter((o) => o.notebookId === notebookId);
   }
-  return request<Output[]>(`/notebooks/${notebookId}/outputs`);
+  const rows = await request<any[]>(`/notebooks/${encodeURIComponent(notebookId)}/outputs`);
+  return (rows ?? []).map((r: any) => ({
+    id: r.id,
+    notebookId,
+    kind: r.kind ?? "summary",
+    title: r.title ?? "Output",
+    preview: r.preview ?? "",
+    updatedAt: r.updatedAt ?? r.updated_at ?? new Date().toISOString(),
+    durationSec: r.durationSec,
+  }));
 }
 
 export async function listNotes(notebookId: string): Promise<Note[]> {
@@ -97,15 +204,230 @@ export async function listNotes(notebookId: string): Promise<Note[]> {
     await delay(70);
     return mockStore.notes().filter((n) => n.notebookId === notebookId);
   }
-  return request<Note[]>(`/notebooks/${notebookId}/notes`);
+  const rows = await request<any[]>(`/notes?notebook_id=${encodeURIComponent(notebookId)}`);
+  return rows.map((r) => mapNote(r, notebookId));
 }
 
-export async function listModels(): Promise<Model[]> {
+type ApiModel = {
+  id: string;
+  name: string;
+  provider: string;
+  type: string;
+  credential?: string | null;
+  created?: string;
+  updated?: string;
+};
+
+type ApiProviderInfo = {
+  name: string;
+  display_name: string;
+  modalities: string[];
+  docs_url?: string | null;
+  env_configured: boolean;
+  default_api_version?: string | null;
+};
+
+type ApiCredential = {
+  id: string;
+  name: string;
+  provider: string;
+  modalities: string[];
+  base_url?: string | null;
+  endpoint?: string | null;
+  api_version?: string | null;
+  endpoint_llm?: string | null;
+  endpoint_embedding?: string | null;
+  endpoint_stt?: string | null;
+  endpoint_tts?: string | null;
+  project?: string | null;
+  location?: string | null;
+  credentials_path?: string | null;
+  has_api_key: boolean;
+  created: string;
+  updated: string;
+  model_count: number;
+  decryption_error?: string | null;
+};
+
+type ApiDefaultModels = {
+  default_chat_model?: string | null;
+  default_transformation_model?: string | null;
+  large_context_model?: string | null;
+  default_text_to_speech_model?: string | null;
+  default_speech_to_text_model?: string | null;
+  default_embedding_model?: string | null;
+  default_tools_model?: string | null;
+};
+
+function mapModel(m: ApiModel): Model {
+  return {
+    id: m.id,
+    provider: m.provider,
+    label: m.name,
+    type: m.type as Model["type"],
+    credential: m.credential ?? null,
+  };
+}
+
+function mapProvider(p: ApiProviderInfo): import("@/lib/types").ProviderInfo {
+  return {
+    name: p.name,
+    displayName: p.display_name,
+    modalities: p.modalities ?? [],
+    docsUrl: p.docs_url ?? null,
+    envConfigured: !!p.env_configured,
+    defaultApiVersion: p.default_api_version ?? null,
+  };
+}
+
+function mapCredential(c: ApiCredential): import("@/lib/types").Credential {
+  return {
+    id: c.id,
+    name: c.name,
+    provider: c.provider,
+    modalities: c.modalities ?? [],
+    baseUrl: c.base_url ?? null,
+    endpoint: c.endpoint ?? null,
+    apiVersion: c.api_version ?? null,
+    hasApiKey: !!c.has_api_key,
+    created: c.created,
+    updated: c.updated,
+    modelCount: c.model_count ?? 0,
+    decryptionError: c.decryption_error ?? null,
+  };
+}
+
+function mapDefaultModels(d: ApiDefaultModels): import("@/lib/types").DefaultModels {
+  return {
+    defaultChatModel: d.default_chat_model ?? null,
+    defaultTransformationModel: d.default_transformation_model ?? null,
+    largeContextModel: d.large_context_model ?? null,
+    defaultTextToSpeechModel: d.default_text_to_speech_model ?? null,
+    defaultSpeechToTextModel: d.default_speech_to_text_model ?? null,
+    defaultEmbeddingModel: d.default_embedding_model ?? null,
+    defaultToolsModel: d.default_tools_model ?? null,
+  };
+}
+
+export async function listModels(type?: string): Promise<Model[]> {
   if (USE_MOCK) {
     await delay(40);
-    return mockModels;
+    return type ? mockModels.filter((m) => (m.type ?? "language") === type) : mockModels;
   }
-  return request<Model[]>("/models");
+  const qs = type ? `?type=${encodeURIComponent(type)}` : "";
+  const rows = await request<ApiModel[]>(`/models${qs}`);
+  return rows.map(mapModel);
+}
+
+export async function listProviders(): Promise<import("@/lib/types").ProviderInfo[]> {
+  if (USE_MOCK) {
+    await delay(40);
+    return [
+      { name: "openai", displayName: "OpenAI", modalities: ["language","embedding","text_to_speech","speech_to_text"], docsUrl: null, envConfigured: false },
+      { name: "anthropic", displayName: "Anthropic", modalities: ["language"], docsUrl: null, envConfigured: false },
+      { name: "google", displayName: "Google", modalities: ["language","embedding"], docsUrl: null, envConfigured: false },
+      { name: "ollama", displayName: "Ollama", modalities: ["language","embedding"], docsUrl: null, envConfigured: false },
+    ];
+  }
+  const rows = await request<ApiProviderInfo[]>("/providers");
+  return rows.map(mapProvider);
+}
+
+export async function listCredentials(provider?: string): Promise<import("@/lib/types").Credential[]> {
+  if (USE_MOCK) {
+    await delay(60);
+    return [];
+  }
+  const qs = provider ? `?provider=${encodeURIComponent(provider)}` : "";
+  const rows = await request<ApiCredential[]>(`/credentials${qs}`);
+  return rows.map(mapCredential);
+}
+
+export async function createCredential(input: {
+  name: string;
+  provider: string;
+  modalities?: string[];
+  api_key?: string;
+  base_url?: string;
+  endpoint?: string;
+  api_version?: string;
+}): Promise<import("@/lib/types").Credential> {
+  if (USE_MOCK) {
+    await delay(120);
+    return { id: nextMockId("cred"), name: input.name, provider: input.provider, modalities: input.modalities ?? ["language"], hasApiKey: !!input.api_key, created: new Date().toISOString(), updated: new Date().toISOString(), modelCount: 0 };
+  }
+  const row = await request<ApiCredential>("/credentials", { method: "POST", body: JSON.stringify(input) });
+  return mapCredential(row);
+}
+
+export async function deleteCredential(id: string): Promise<{ ok: true }> {
+  if (USE_MOCK) {
+    await delay(80);
+    return { ok: true };
+  }
+  await request(`/credentials/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return { ok: true };
+}
+
+export async function testCredential(id: string): Promise<{ provider: string; success: boolean; message: string }> {
+  if (USE_MOCK) {
+    await delay(400);
+    return { provider: "mock", success: true, message: "Connection successful" };
+  }
+  return request(`/credentials/${encodeURIComponent(id)}/test`, { method: "POST" });
+}
+
+export async function discoverCredentialModels(id: string): Promise<{ credential_id: string; provider: string; discovered: Array<{ name: string; provider: string; model_type?: string; description?: string }> }> {
+  if (USE_MOCK) {
+    await delay(500);
+    return { credential_id: id, provider: "mock", discovered: [] };
+  }
+  return request(`/credentials/${encodeURIComponent(id)}/discover`, { method: "POST" });
+}
+
+export async function registerCredentialModels(credentialId: string, models: Array<{ name: string; provider: string; model_type: string }>): Promise<{ created: number; existing: number }> {
+  if (USE_MOCK) {
+    await delay(200);
+    return { created: models.length, existing: 0 };
+  }
+  return request(`/credentials/${encodeURIComponent(credentialId)}/register-models`, {
+    method: "POST",
+    body: JSON.stringify({ models }),
+  });
+}
+
+export async function getDefaultModels(): Promise<import("@/lib/types").DefaultModels> {
+  if (USE_MOCK) {
+    await delay(40);
+    return { defaultChatModel: "gpt-4o", defaultEmbeddingModel: null };
+  }
+  const row = await request<ApiDefaultModels>("/models/defaults");
+  return mapDefaultModels(row);
+}
+
+export async function updateDefaultModels(patch: Partial<Record<string, string | null>>): Promise<import("@/lib/types").DefaultModels> {
+  if (USE_MOCK) {
+    await delay(80);
+    return { defaultChatModel: (patch.default_chat_model as string) ?? "gpt-4o" };
+  }
+  const row = await request<ApiDefaultModels>("/models/defaults", { method: "PUT", body: JSON.stringify(patch) });
+  return mapDefaultModels(row);
+}
+
+export async function autoAssignDefaults(): Promise<{ assigned: Record<string,string>; skipped: string[]; missing: string[] }> {
+  if (USE_MOCK) {
+    await delay(120);
+    return { assigned: {}, skipped: [], missing: [] };
+  }
+  return request("/models/auto-assign", { method: "POST" });
+}
+
+export async function getCredentialsStatus(): Promise<any> {
+  if (USE_MOCK) {
+    await delay(40);
+    return { encryption_configured: true, providers: {} };
+  }
+  return request("/credentials/status");
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -113,7 +435,26 @@ export async function getSettings(): Promise<Settings> {
     await delay(40);
     return mockSettings;
   }
-  return request<Settings>("/settings");
+  // Backend /settings is content-processing settings; web settings panel uses credentials/models.
+  // Keep a safe shape for callers that still read it.
+  const defaults = await getDefaultModels().catch(() => ({} as any));
+  const models = await listModels().catch(() => []);
+  const chat = models.find((m) => m.id === defaults.defaultChatModel);
+  const embed = models.find((m) => m.id === defaults.defaultEmbeddingModel);
+  return {
+    provider: chat?.provider ?? "",
+    chatModel: chat?.label ?? "",
+    chatModelId: chat?.id ?? defaults.defaultChatModel ?? "",
+    chatModelLabel: chat?.label ?? "",
+    embeddingModel: embed?.label ?? "",
+    embeddingModelId: embed?.id ?? defaults.defaultEmbeddingModel ?? "",
+    embeddingModelLabel: embed?.label ?? "",
+    apiKey: "",
+    chunkSize: 800,
+    chunkOverlap: 120,
+    storageLocation: "Hosted backend",
+    defaultModels: defaults,
+  };
 }
 
 export async function listRecentlyViewed(limit = 8): Promise<RecentlyViewed[]> {
@@ -121,7 +462,13 @@ export async function listRecentlyViewed(limit = 8): Promise<RecentlyViewed[]> {
     await delay(60);
     return mockRecentlyViewed.slice(0, limit);
   }
-  return request<RecentlyViewed[]>(`/recently-viewed?limit=${limit}`);
+  const rows = await request<any[]>(`/recently-viewed?limit=${limit}`);
+  return rows.map((r) => ({
+    type: r.type,
+    id: r.id,
+    title: r.title,
+    lastViewedAt: r.last_viewed_at ?? r.lastViewedAt ?? "",
+  }));
 }
 
 export async function listTransformations(): Promise<Transformation[]> {
@@ -180,10 +527,11 @@ export async function createNotebook(
     mockStore.addNotebook(notebook);
     return notebook;
   }
-  return request<Notebook>("/notebooks", {
+  const row = await request<ApiNotebook>("/notebooks", {
     method: "POST",
     body: JSON.stringify(input),
   });
+  return mapNotebook(row);
 }
 
 export async function updateNotebook(
@@ -195,10 +543,11 @@ export async function updateNotebook(
     mockStore.updateNotebook(id, patch);
     return mockStore.notebooks().find((n) => n.id === id)!;
   }
-  return request<Notebook>(`/notebooks/${id}`, {
+  const row = await request<ApiNotebook>(`/notebooks/${encodeURIComponent(id)}`, {
     method: "PUT",
     body: JSON.stringify(patch),
   });
+  return mapNotebook(row);
 }
 
 export async function deleteNotebook(id: string): Promise<{ ok: true }> {
@@ -207,7 +556,8 @@ export async function deleteNotebook(id: string): Promise<{ ok: true }> {
     mockStore.removeNotebook(id);
     return { ok: true };
   }
-  return request<{ ok: true }>(`/notebooks/${id}`, { method: "DELETE" });
+  await request<any>(`/notebooks/${encodeURIComponent(id)}`, { method: "DELETE" });
+  return { ok: true };
 }
 
 export async function getNotebookDeletePreview(
@@ -316,10 +666,33 @@ export async function search(
     await delay(260);
     return mockSearch(params);
   }
-  return request<SearchResponse>("/search", {
+  const body = {
+    query: params.query,
+    type: params.type,
+    limit: params.limit,
+    search_sources: params.searchSources,
+    search_notes: params.searchNotes,
+    minimum_score: params.minimumScore,
+    notebook_ids: params.notebookIds ?? [],
+  };
+  const res = await request<any>("/search", {
     method: "POST",
-    body: JSON.stringify(params),
+    body: JSON.stringify(body),
   });
+  return {
+    results: (res.results ?? []).map((r: any) => ({
+      id: r.id ?? r.parent_id ?? "",
+      title: r.title ?? "Result",
+      parentId: r.parent_id,
+      finalScore: r.final_score ?? r.similarity ?? r.relevance ?? 0,
+      matches: r.matches ?? (r.content ? [String(r.content).slice(0, 160)] : undefined),
+      similarity: r.similarity,
+      created: r.created,
+      updated: r.updated,
+    })),
+    totalCount: res.total_count ?? res.totalCount ?? (res.results?.length ?? 0),
+    searchType: res.search_type ?? res.searchType ?? params.type,
+  };
 }
 
 function mockSearch(params: SearchRequest): SearchResponse {
@@ -456,11 +829,11 @@ export async function* askKnowledgeBase(
     method: "POST",
     body: JSON.stringify({
       question,
-      strategyModel: models.strategy,
-      answerModel: models.answer,
-      finalAnswerModel: models.finalAnswer,
+      strategy_model: models.strategy,
+      answer_model: models.answer,
+      final_answer_model: models.finalAnswer,
       ...(options.notebookIds?.length
-        ? { notebookIds: options.notebookIds }
+        ? { notebook_ids: options.notebookIds }
         : {}),
     }),
     signal: options.signal,

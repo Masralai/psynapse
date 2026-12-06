@@ -90,7 +90,7 @@ For a leaner loop, start each piece separately:
 | `make frontend` | Next.js dev server on port 3000 |
 | `make docker-build-local` | Build the production image locally |
 
-The frontend proxies `/api/*` to the API. In development it serves mock data by default; set `NEXT_PUBLIC_PSYNAPSE_MOCK=false` to talk to a live backend.
+The frontend proxies `/api/*` to the API. The web app uses the real backend by default. Set `NEXT_PUBLIC_PSYNAPSE_MOCK=true` only for local UI mock demos. For a split deployment (web on Vercel, backend elsewhere), set `NEXT_PUBLIC_API_URL=https://your-api.example.com` in the web app (or keep the `/api` proxy pointed at the backend).
 
 ## Configuration
 
@@ -105,8 +105,45 @@ Configuration is read from `.env`. The essentials:
 | `SURREAL_NAMESPACE` / `SURREAL_DATABASE` | Database namespace and database name. |
 | `PSYNAPSE_MAX_UPLOAD_SIZE_MB` | Upload/body size limit (default 100). |
 | `PSYNAPSE_WORKER_MAX_TASKS` | Concurrent background tasks (default 5). |
+| `CORS_ORIGINS` | Comma-separated web origins allowed to call the API (set this for Vercel/web-hosted frontend). |
+| `NEXT_PUBLIC_API_URL` | Web-only: direct backend base URL for split deployments (leave empty when using Next `/api` proxy). |
+| `PSYNAPSE_RETENTION_HOURS` | Retention window used by `scripts/retention_cleanup.py` (default 24). |
 
-Model provider keys are configured in the UI under **Models** and stored encrypted; environment-variable keys are a deprecated fallback. See `.env.example` for the full list and comments.
+Model provider keys are configured in the web UI (Settings) and stored encrypted by the backend; environment-variable keys are a deprecated fallback. See `.env.example` for the full list and comments.
+
+## Hosted web + hosted backend (current supported scope)
+
+The prioritized deployment is **web UI hosted separately** (e.g. Vercel) calling a **hosted Psynapse backend** (FastAPI + SurrealDB + worker). Current supported working areas are **Notebooks** (`/notebooks`, notebook workspace) and the **demo notebook flow** (`/notebook/demo`). Other pages may be show-only.
+
+### Realistic hosting
+
+Free always-on hosting for the full backend stack is generally impractical. A practical baseline is a **single cheap VPS running Docker Compose** for ~50 total users / low concurrency / light use with **1-day data retention enforced**:
+
+- Baseline: ~2 vCPU, 4 GB RAM, 20–30 GB SSD
+- Tune down toward 15–20 GB only with confident cleanup, monitoring, and measured usage
+- Scale up for heavy ingestion, many concurrent jobs, or heavy local AI
+- Provider examples (terms/prices change): Hetzner Cloud, DigitalOcean, Vultr, Linode
+- Oracle Cloud Always Free is a higher-friction optional experiment, not the default
+
+### Required wiring
+
+- Backend env: set `SURREAL_*`, `PSYNAPSE_ENCRYPTION_KEY`, and `CORS_ORIGINS=https://your-web-app.example` (plus password/auth settings as needed).
+- Web env: set `NEXT_PUBLIC_API_URL=https://your-backend.example` if the browser should call the backend directly; otherwise configure the Next.js `/api` rewrite/proxy to the backend.
+- Keep SurrealDB private (not publicly exposed).
+
+### 1-day retention (required operational control)
+
+Web user/session data is intended to last about 1 day. There is no built-in automatic purge yet; run a daily cleanup job:
+
+```bash
+# Preview what would be deleted
+uv run python scripts/retention_cleanup.py --dry-run --retention-hours 24
+
+# Delete data older than 24h and clean orphaned uploads
+uv run python scripts/retention_cleanup.py --retention-hours 24
+```
+
+Run it via cron/systemd timer on the backend host (daily). Also configure log rotation and disk monitoring; cleanup failures can fill disk.
 
 ## Project layout
 

@@ -13,7 +13,7 @@ from api.models import (
     RecentlyViewedResponse,
 )
 from psynapse.database.repository import ensure_record_id, repo_query
-from psynapse.domain.notebook import Notebook, Source
+from psynapse.domain.notebook import Note, Notebook, Source
 from psynapse.exceptions import (
     InvalidInputError,
     NotFoundError,
@@ -21,6 +21,67 @@ from psynapse.exceptions import (
 )
 
 router = APIRouter()
+
+DEMO_NOTEBOOK_NAME = "Psynapse Demo Notebook"
+DEMO_SOURCE_TITLE = "Psynapse demo source"
+DEMO_SOURCE_TEXT = """Psynapse is a self-hosted research assistant.
+This demo notebook shows how notebooks, sources, and notes work in the web UI.
+
+Key facts for the demo:
+- Notebooks group sources and notes into one workspace.
+- Sources can come from links, uploads, or pasted text.
+- Notes capture your own takeaways alongside source material.
+- The hosted web UI talks to a separate backend API for real data.
+"""
+DEMO_NOTE_TITLE = "How to use this demo"
+
+
+async def _ensure_demo_notebook() -> Notebook:
+    """Create or return a deterministic demo notebook backed by real records."""
+    existing = await repo_query(
+        "SELECT * FROM notebook WHERE name = $name ORDER BY updated DESC LIMIT 1",
+        {"name": DEMO_NOTEBOOK_NAME},
+    )
+    if existing:
+        notebook = Notebook(**existing[0])
+    else:
+        notebook = Notebook(
+            name=DEMO_NOTEBOOK_NAME,
+            description="A working demo notebook backed by the hosted backend.",
+            archived=False,
+        )
+        await notebook.save()
+
+    sources = await notebook.get_sources()
+    demo_source = next((s for s in sources if s.title == DEMO_SOURCE_TITLE), None)
+    if not demo_source:
+        demo_source = Source(
+            title=DEMO_SOURCE_TITLE,
+            topics=["demo", "psynapse"],
+            full_text=DEMO_SOURCE_TEXT,
+        )
+        await demo_source.save()
+        if notebook.id:
+            await demo_source.add_to_notebook(notebook.id)
+
+    notes = await notebook.get_notes()
+    if not any(n.title == DEMO_NOTE_TITLE for n in notes):
+        note = Note(
+            title=DEMO_NOTE_TITLE,
+            content="Open the source, read the excerpt, and try the notebook workspace actions. This demo is backed by real backend data.",
+            note_type="human",
+        )
+        await note.save()
+        if notebook.id:
+            await note.add_to_notebook(notebook.id)
+
+    return notebook
+
+
+async def _resolve_notebook(notebook_id: str) -> Notebook:
+    if notebook_id == "demo":
+        return await _ensure_demo_notebook()
+    return await Notebook.get(notebook_id)
 
 
 def _last_viewed_sort_key(item: RecentlyViewedResponse) -> str:
@@ -211,7 +272,7 @@ async def get_recently_viewed(
 async def get_notebook_delete_preview(notebook_id: str):
     """Get a preview of what will be deleted when this notebook is deleted."""
     try:
-        notebook = await Notebook.get(notebook_id)
+        notebook = await _resolve_notebook(notebook_id)
 
         preview = await notebook.get_delete_preview()
 
@@ -266,6 +327,9 @@ def _notebook_record_id(notebook_id: str) -> RecordID:
 async def get_notebook(notebook_id: str):
     """Get a specific notebook by ID."""
     try:
+        if notebook_id == "demo":
+            notebook = await _ensure_demo_notebook()
+            notebook_id = str(notebook.id)
         # Query with counts for single notebook
         query = """
             SELECT *,
@@ -308,7 +372,7 @@ async def get_notebook(notebook_id: str):
 async def update_notebook(notebook_id: str, notebook_update: NotebookUpdate):
     """Update a notebook."""
     try:
-        notebook = await Notebook.get(notebook_id)
+        notebook = await _resolve_notebook(notebook_id)
 
         # Update only provided fields
         if notebook_update.name is not None:
@@ -445,6 +509,94 @@ async def remove_source_from_notebook(notebook_id: str, source_id: str):
         )
 
 
+
+@router.get("/notebooks/{notebook_id}/sources", response_model=List[dict])
+async def get_notebook_sources(notebook_id: str):
+    """List sources for a notebook (web-friendly shape)."""
+    try:
+        notebook = await _resolve_notebook(notebook_id)
+        sources = await notebook.get_sources()
+        result = []
+        for s in sources:
+            status = "indexed"
+            try:
+                status = (await s.get_status()) or ("indexed" if s.full_text else "queued")
+            except Exception:
+                status = "indexed" if s.full_text else "queued"
+            origin = None
+            source_type = "note"
+            if s.asset and s.asset.url:
+                origin = s.asset.url
+                source_type = "youtube" if ("youtube.com" in s.asset.url or "youtu.be" in s.asset.url) else "web"
+            elif s.asset and s.asset.file_path:
+                origin = s.asset.file_path.split("/")[-1]
+                lower = (origin or "").lower()
+                source_type = "audio" if lower.endswith((".mp3", ".m4a", ".wav", ".ogg")) else "pdf"
+            result.append({
+                "id": str(s.id),
+                "notebookId": str(notebook.id),
+                "type": source_type,
+                "title": s.title or "Untitled source",
+                "origin": origin,
+                "status": "indexed" if status in (None, "completed", "unknown") and s.full_text else (status or "queued"),
+                "meta": {},
+                "inContext": True,
+                "addedAt": str(s.created) if s.created else "",
+            })
+        return result
+    except HTTPException:
+        raise
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Notebook not found")
+    except OpenNotebookError:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching notebook sources: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching notebook sources")
+
+
+@router.get("/notebooks/{notebook_id}/notes", response_model=List[dict])
+async def get_notebook_notes(notebook_id: str):
+    """List notes for a notebook (web-friendly shape)."""
+    try:
+        notebook = await _resolve_notebook(notebook_id)
+        notes = await notebook.get_notes()
+        return [
+            {
+                "id": str(n.id),
+                "notebookId": str(notebook.id),
+                "title": n.title or "Untitled note",
+                "done": False,
+                "updatedAt": str(n.updated) if n.updated else "",
+            }
+            for n in notes
+        ]
+    except HTTPException:
+        raise
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Notebook not found")
+    except OpenNotebookError:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching notebook notes: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching notebook notes")
+
+
+@router.get("/notebooks/{notebook_id}/outputs", response_model=List[dict])
+async def get_notebook_outputs(notebook_id: str):
+    """Outputs are not a first-class backend resource yet; return empty list."""
+    try:
+        await _resolve_notebook(notebook_id)
+        return []
+    except HTTPException:
+        raise
+    except NotFoundError:
+        raise HTTPException(status_code=404, detail="Notebook not found")
+    except OpenNotebookError:
+        raise
+    except Exception as e:
+        logger.error(f"Error fetching notebook outputs: {e}")
+        raise HTTPException(status_code=500, detail="Error fetching notebook outputs")
 @router.delete("/notebooks/{notebook_id}", response_model=NotebookDeleteResponse)
 async def delete_notebook(
     notebook_id: str,

@@ -1,164 +1,278 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { useSettings } from "@/lib/hooks/use-workspace";
-import { saveSettings } from "@/lib/api/endpoints";
-import type { Settings } from "@/lib/types";
+import {
+  createCredential,
+  deleteCredential,
+  getCredentialsStatus,
+  listCredentials,
+  listModels,
+  listProviders,
+  testCredential,
+} from "@/lib/api/endpoints";
 import { appMotion } from "@/lib/motion";
-import { mockModels } from "@/lib/mock/data";
 import { cn } from "@/lib/utils";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
+import { CheckCircle, Key, Plugs, Trash, WarningCircle } from "@phosphor-icons/react";
 
-const PROVIDERS = ["OpenAI", "Anthropic", "Gemini", "Ollama"];
+type NewCredState = {
+  provider: string;
+  name: string;
+  api_key: string;
+  base_url: string;
+};
 
 export function SettingsPanel({ embedded = false }: { embedded?: boolean }) {
-  const { data } = useSettings();
-  const [saved, setSaved] = useState(false);
-  const [showKey, setShowKey] = useState(false);
+  const qc = useQueryClient();
+  const providers = useQuery({ queryKey: ["providers"], queryFn: listProviders });
+  const credentials = useQuery({ queryKey: ["credentials"], queryFn: () => listCredentials() });
+  const models = useQuery({ queryKey: ["models"], queryFn: () => listModels() });
+  const status = useQuery({ queryKey: ["credentials-status"], queryFn: getCredentialsStatus });
 
-  const [form, setForm] = useState<Settings>(
-    data ?? {
-      provider: "OpenAI",
-      chatModel: "gpt-4o",
-      embeddingModel: "text-embedding-3-large",
-      apiKey: "",
-      chunkSize: 800,
-      chunkOverlap: 120,
-      storageLocation: "~/.psynapse/data",
-    }
+  const [form, setForm] = useState<NewCredState>({
+    provider: "",
+    name: "",
+    api_key: "",
+    base_url: "",
+  });
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  const providerOptions = providers.data ?? [];
+  const selectedProvider = useMemo(
+    () => providerOptions.find((p) => p.name === form.provider) ?? providerOptions[0],
+    [providerOptions, form.provider]
   );
 
-  const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
-    setForm((f) => ({ ...f, [key]: value }));
+  const effectiveProvider = form.provider || selectedProvider?.name || "";
 
-  const onSave = async () => {
-    await saveSettings(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 1600);
-  };
+  const create = useMutation({
+    mutationFn: async () => {
+      const provider = effectiveProvider;
+      if (!provider) throw new Error("Select a provider");
+      const payload: any = {
+        name: form.name.trim() || `${provider} key`,
+        provider,
+        modalities: selectedProvider?.modalities ?? ["language"],
+      };
+      if (form.api_key.trim()) payload.api_key = form.api_key.trim();
+      if (form.base_url.trim()) payload.base_url = form.base_url.trim();
+      return createCredential(payload);
+    },
+    onSuccess: async () => {
+      setMessage({ kind: "ok", text: "Provider key saved." });
+      setForm((f) => ({ ...f, name: "", api_key: "", base_url: "" }));
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["credentials"] }),
+        qc.invalidateQueries({ queryKey: ["credentials-status"] }),
+        qc.invalidateQueries({ queryKey: ["models"] }),
+      ]);
+    },
+    onError: (err: any) => {
+      setMessage({ kind: "error", text: err?.message || "Could not save key." });
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteCredential(id),
+    onSuccess: async () => {
+      setMessage({ kind: "ok", text: "Credential removed." });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["credentials"] }),
+        qc.invalidateQueries({ queryKey: ["credentials-status"] }),
+        qc.invalidateQueries({ queryKey: ["models"] }),
+      ]);
+    },
+    onError: (err: any) => setMessage({ kind: "error", text: err?.message || "Could not remove credential." }),
+  });
+
+  const test = useMutation({
+    mutationFn: (id: string) => testCredential(id),
+    onSuccess: (res) => {
+      setMessage({
+        kind: res.success ? "ok" : "error",
+        text: res.message || (res.success ? "Connection successful." : "Connection failed."),
+      });
+    },
+    onError: (err: any) => setMessage({ kind: "error", text: err?.message || "Connection test failed." }),
+  });
+
+  const encryptionConfigured = status.data?.encryption_configured;
+  const hasAnyCredential = (credentials.data?.length ?? 0) > 0;
+  const hasLanguageModel = (models.data ?? []).some((m) => (m.type ?? "language") === "language");
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={appMotion.ui}
-      className={cn(
-        "space-y-3",
-        embedded ? "mx-auto max-w-2xl" : "mx-auto max-w-2xl p-5"
-      )}
+      className={cn("space-y-3", embedded ? "mx-auto max-w-3xl" : "mx-auto max-w-3xl p-5")}
     >
       {!embedded && (
         <div className="mb-5">
           <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
           <p className="mt-1 text-[13px] text-fg-tertiary">
-            Everything stays on your machine. No accounts, no telemetry.
+            Configure provider keys for the hosted backend.
           </p>
         </div>
       )}
 
-      <Section title="Model provider" hint="Where answers come from">
-        <div className="flex flex-wrap gap-2">
-          {PROVIDERS.map((p) => (
-            <Pill
-              key={p}
-              active={form.provider === p}
-              onClick={() => set("provider", p)}
-            >
-              {p}
-            </Pill>
-          ))}
-        </div>
-        <Field label="Chat model">
-          <select
-            value={form.chatModel}
-            onChange={(e) => set("chatModel", e.target.value)}
-            className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 text-[13px] text-foreground focus:border-hairline-strong focus:outline-none"
-          >
-            {mockModels.map((m) => (
-              <option key={m.id} value={m.id} className="bg-popover">
-                {m.label} · {m.provider}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </Section>
+      <Section
+        title="Provider API keys"
+        hint="Keys are stored by the backend for this deployment. Never put secrets in frontend env vars."
+      >
+        {status.data && encryptionConfigured === false && (
+          <Notice kind="error">
+            Backend encryption is not configured (<code>PSYNAPSE_ENCRYPTION_KEY</code>). Keys cannot be saved until the operator sets it.
+          </Notice>
+        )}
+        {status.data && encryptionConfigured !== false && !hasAnyCredential && (
+          <Notice kind="warn">
+            No provider keys configured yet. Add a key to enable AI-powered notebook features.
+          </Notice>
+        )}
+        {status.data && hasAnyCredential && !hasLanguageModel && (
+          <Notice kind="warn">
+            A credential exists, but no language model is registered/configured. Use model discovery/auto-assign in the backend API or configure models after adding a key.
+          </Notice>
+        )}
+        {message && <Notice kind={message.kind === "ok" ? "ok" : "error"}>{message.text}</Notice>}
 
-      <Section title="API key" hint="Stored locally, never sent anywhere">
-        <div className="flex items-center gap-2 rounded-md border border-hairline bg-background/60 px-3 py-2">
+        <div className="grid gap-3 md:grid-cols-2">
+          <Field label="Provider">
+            <select
+              value={effectiveProvider}
+              onChange={(e) => setForm((f) => ({ ...f, provider: e.target.value }))}
+              className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 text-[13px] text-foreground focus:border-hairline-strong focus:outline-none"
+            >
+              {providerOptions.length === 0 && <option value="">Loading providers…</option>}
+              {providerOptions.map((p) => (
+                <option key={p.name} value={p.name} className="bg-popover">
+                  {p.displayName} ({p.name})
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Label (optional)">
+            <input
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              placeholder={selectedProvider ? `${selectedProvider.displayName} key` : "My provider key"}
+              className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 text-[13px] text-foreground placeholder:text-fg-tertiary focus:border-hairline-strong focus:outline-none"
+            />
+          </Field>
+        </div>
+
+        <Field label="API key">
           <input
-            type={showKey ? "text" : "password"}
-            value={form.apiKey}
-            onChange={(e) => set("apiKey", e.target.value)}
-            placeholder="sk-…"
-            className="w-full bg-transparent font-mono text-[13px] text-foreground placeholder:text-fg-tertiary focus:outline-none"
+            type="password"
+            value={form.api_key}
+            onChange={(e) => setForm((f) => ({ ...f, api_key: e.target.value }))}
+            placeholder="Paste provider API key"
+            className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground placeholder:text-fg-tertiary focus:border-hairline-strong focus:outline-none"
           />
+        </Field>
+
+        {(effectiveProvider === "ollama" || effectiveProvider === "openai_compatible" || effectiveProvider === "anthropic_compatible" || effectiveProvider === "azure") && (
+          <Field label={effectiveProvider === "azure" ? "Endpoint URL (optional)" : "Base URL (optional)"}>
+            <input
+              value={form.base_url}
+              onChange={(e) => setForm((f) => ({ ...f, base_url: e.target.value }))}
+              placeholder={effectiveProvider === "ollama" ? "http://localhost:11434" : "https://..."}
+              className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground placeholder:text-fg-tertiary focus:border-hairline-strong focus:outline-none"
+            />
+          </Field>
+        )}
+
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[11px] text-fg-tertiary">
+            {selectedProvider?.docsUrl ? (
+              <a href={selectedProvider.docsUrl} target="_blank" rel="noreferrer" className="underline hover:text-foreground">
+                Provider docs
+              </a>
+            ) : (
+              "Use a key with access to the models you need."
+            )}
+          </p>
           <button
-            onClick={() => setShowKey((v) => !v)}
-            className="text-fg-tertiary hover:text-foreground"
-            aria-label={showKey ? "Hide key" : "Show key"}
+            onClick={() => { setMessage(null); create.mutate(); }}
+            disabled={create.isPending || !effectiveProvider}
+            className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-[12px] font-medium text-background transition-opacity disabled:opacity-40"
           >
-            {showKey ? <EyeSlash className="size-4" /> : <Eye className="size-4" />}
+            <Key className="size-3.5" />
+            {create.isPending ? "Saving…" : "Save key"}
           </button>
         </div>
       </Section>
 
-      <Section title="Embedding model" hint="Used to index your sources">
-        <Field label="Model">
-          <input
-            value={form.embeddingModel}
-            onChange={(e) => set("embeddingModel", e.target.value)}
-            className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground focus:border-hairline-strong focus:outline-none"
-          />
-        </Field>
+      <Section title="Configured credentials" hint="Stored on the backend. Keys are never shown back to the browser.">
+        {credentials.isLoading ? (
+          <p className="text-[12px] text-fg-tertiary">Loading credentials…</p>
+        ) : (credentials.data?.length ?? 0) === 0 ? (
+          <p className="text-[12px] text-fg-tertiary">No credentials saved.</p>
+        ) : (
+          <div className="space-y-2">
+            {credentials.data!.map((cred) => (
+              <div key={cred.id} className="flex items-center gap-3 rounded-md border border-hairline bg-background/40 px-3 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[13px] font-medium text-foreground">{cred.name}</span>
+                    <span className="rounded-full border border-hairline px-1.5 py-0.5 font-mono text-[10px] text-fg-tertiary">
+                      {cred.provider}
+                    </span>
+                    {cred.hasApiKey && <span className="font-mono text-[10px] text-fg-tertiary">key set</span>}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] text-fg-tertiary">
+                    {cred.modelCount} model{cred.modelCount === 1 ? "" : "s"} linked
+                    {cred.baseUrl ? ` · ${cred.baseUrl}` : ""}
+                    {cred.decryptionError ? " · decryption error" : ""}
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setMessage(null); test.mutate(cred.id); }}
+                  disabled={test.isPending}
+                  className="inline-flex items-center gap-1 rounded-md border border-hairline px-2 py-1 text-[11px] text-fg-secondary hover:text-foreground disabled:opacity-40"
+                >
+                  <Plugs className="size-3.5" />
+                  Test
+                </button>
+                <button
+                  onClick={() => { setMessage(null); remove.mutate(cred.id); }}
+                  disabled={remove.isPending}
+                  className="inline-flex items-center gap-1 rounded-md border border-hairline px-2 py-1 text-[11px] text-red-300/90 hover:text-red-200 disabled:opacity-40"
+                  aria-label={`Delete ${cred.name}`}
+                >
+                  <Trash className="size-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
       </Section>
 
-      <Section title="Chunking" hint="How sources are split for retrieval">
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={`Chunk size · ${form.chunkSize}`}>
-            <input
-              type="range"
-              min={200}
-              max={2000}
-              step={50}
-              value={form.chunkSize}
-              onChange={(e) => set("chunkSize", Number(e.target.value))}
-              className="w-full accent-[var(--foreground)]"
-            />
-          </Field>
-          <Field label={`Overlap · ${form.chunkOverlap}`}>
-            <input
-              type="range"
-              min={0}
-              max={400}
-              step={10}
-              value={form.chunkOverlap}
-              onChange={(e) => set("chunkOverlap", Number(e.target.value))}
-              className="w-full accent-[var(--foreground)]"
-            />
-          </Field>
-        </div>
+      <Section title="Models" hint="Models discovered/registered for configured providers.">
+        {(models.data?.length ?? 0) === 0 ? (
+          <p className="text-[12px] text-fg-tertiary">
+            No models registered yet. After saving a key, register/discover models via the API or backend workflow. The chat features need a default language model configured.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {models.data!.slice(0, 40).map((m) => (
+              <span key={m.id} className="rounded-full border border-hairline bg-background/40 px-2.5 py-1 font-mono text-[10px] text-fg-secondary">
+                {m.label} <span className="text-fg-tertiary">· {m.provider}</span>
+              </span>
+            ))}
+          </div>
+        )}
       </Section>
 
-      <Section title="Storage" hint="Where indexes live on disk">
-        <input
-          value={form.storageLocation}
-          onChange={(e) => set("storageLocation", e.target.value)}
-          className="w-full rounded-md border border-hairline bg-background/60 px-3 py-2 font-mono text-[13px] text-foreground focus:border-hairline-strong focus:outline-none"
-        />
+      <Section title="Deployment note" hint="Hosted web + hosted backend">
+        <p className="text-[12px] leading-relaxed text-fg-secondary">
+          This web UI is designed to call a separately hosted Psynapse backend. Set{" "}
+          <code className="font-mono text-[11px]">NEXT_PUBLIC_API_URL</code> (or use the built-in{" "}
+          <code className="font-mono text-[11px]">/api</code> proxy) so requests reach the backend. The backend must allow the web origin via CORS. Only Notebooks and the demo notebook flow are the supported working areas right now.
+        </p>
       </Section>
-
-      <div className="flex items-center justify-between pt-2">
-        <span className="text-[12px] text-fg-tertiary">
-          Local single-user workspace
-        </span>
-        <button
-          onClick={onSave}
-          className="inline-flex items-center rounded-full bg-foreground px-4 py-2 text-[13px] font-medium text-background hover:opacity-90"
-        >
-          {saved ? "Saved" : "Save changes"}
-        </button>
-      </div>
     </motion.div>
   );
 }
@@ -194,26 +308,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Pill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+function Notice({ kind, children }: { kind: "ok" | "error" | "warn"; children: React.ReactNode }) {
+  const Icon = kind === "ok" ? CheckCircle : kind === "warn" ? WarningCircle : WarningCircle;
   return (
-    <button
-      onClick={onClick}
+    <div
       className={cn(
-        "rounded-full border px-3 py-1.5 text-[12px] transition-colors",
-        active
-          ? "border-coral/50 bg-coral-tint text-coral"
-          : "border-hairline text-fg-secondary hover:text-foreground"
+        "flex items-start gap-2 rounded-md border px-3 py-2 text-[12px]",
+        kind === "ok" && "border-emerald-500/20 bg-emerald-500/5 text-emerald-200",
+        kind === "warn" && "border-amber-500/20 bg-amber-500/5 text-amber-100",
+        kind === "error" && "border-red-500/20 bg-red-500/5 text-red-200"
       )}
     >
-      {children}
-    </button>
+      <Icon className="mt-0.5 size-4 shrink-0" />
+      <div>{children}</div>
+    </div>
   );
 }

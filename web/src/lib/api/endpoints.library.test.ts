@@ -1,11 +1,21 @@
-import { describe, it, expect } from "vitest";
-import {
-  createNotebook,
-  deleteNotebook,
-  listNotebooks,
-  search,
-  updateNotebook,
-} from "./endpoints";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+let createNotebook: any;
+let deleteNotebook: any;
+let listNotebooks: any;
+let search: any;
+let updateNotebook: any;
+
+beforeAll(async () => {
+  vi.resetModules();
+  process.env.NEXT_PUBLIC_PSYNAPSE_MOCK = "true";
+  const mod = await import("./endpoints");
+  createNotebook = mod.createNotebook;
+  deleteNotebook = mod.deleteNotebook;
+  listNotebooks = mod.listNotebooks;
+  search = mod.search;
+  updateNotebook = mod.updateNotebook;
+});
 
 describe("mock notebook library", () => {
   it("creates, archives and deletes a notebook", async () => {
@@ -17,14 +27,14 @@ describe("mock notebook library", () => {
 
     const afterCreate = await listNotebooks(false);
     expect(afterCreate).toHaveLength(before.length + 1);
-    expect(afterCreate.some((n) => n.id === notebook.id)).toBe(true);
+    expect(afterCreate.some((n: any) => n.id === notebook.id)).toBe(true);
 
     const archived = await updateNotebook(notebook.id, { archived: true });
     expect(archived.archived).toBe(true);
 
     await deleteNotebook(notebook.id);
     const afterDelete = await listNotebooks(false);
-    expect(afterDelete.some((n) => n.id === notebook.id)).toBe(false);
+    expect(afterDelete.some((n: any) => n.id === notebook.id)).toBe(false);
   });
 });
 
@@ -39,7 +49,7 @@ describe("mock search", () => {
       minimumScore: 0.2,
     });
     expect(
-      all.results.some((r) => r.title.toLowerCase().includes("gartner"))
+      all.results.some((r: any) => r.title.toLowerCase().includes("gartner"))
     ).toBe(true);
 
     const scoped = await search({

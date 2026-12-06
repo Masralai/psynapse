@@ -74,7 +74,7 @@ export function AppCommandPalette({ open, onOpenChange }: AppCommandPaletteProps
           </CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Export notebook</CommandItem>
           <CommandItem onSelect={() => run(() => {})}>Re-index sources</CommandItem>
-          <CommandItem onSelect={() => run(() => go("/notebook/neuro"))}>Switch notebook</CommandItem>
+          <CommandItem onSelect={() => run(() => go("/notebook/demo"))}>Open demo notebook</CommandItem>
         </CommandGroup>
       </CommandList>
     </CommandDialog>
