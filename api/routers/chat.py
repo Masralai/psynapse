@@ -427,7 +427,13 @@ def _notebook_context_config(notebook_sources, notebook_notes):
 
 async def _stream_notebook_chat(notebook_id: str, message: str, model_override: Optional[str] = None):
     try:
-        notebook = await Notebook.get(notebook_id)
+        if notebook_id == "demo":
+            from api.routers.notebooks import _ensure_demo_notebook
+
+            notebook = await _ensure_demo_notebook()
+            notebook_id = str(notebook.id)
+        else:
+            notebook = await Notebook.get(notebook_id)
         if not notebook:
             yield f"data: {json.dumps({'type': 'error', 'message': 'Notebook not found'})}\n\n"
             return

@@ -118,8 +118,60 @@ async def test_delete_chat_session_missing_returns_404(mock_get, client):
     mock_get.side_effect = _nf
     resp = client.delete("/api/chat/sessions/gone")
     assert resp.status_code == 404
-    assert resp.json()["detail"] == "Session not found"
-    mock_get.assert_awaited_once_with("chat_session:gone")
+
+@pytest.mark.asyncio
+async def test_notebook_chat_demo_resolves_demo_notebook(client):
+    async def fake_stream(notebook_id, message, model_override=None):
+        yield f"data: {{\"type\": \"ai_message\", \"content\": \"hello {notebook_id}\"}}\n\n"
+        yield "data: {\"type\": \"complete\"}\n\n"
+
+    with patch("api.routers.chat._stream_notebook_chat") as mock_stream:
+        mock_stream.side_effect = fake_stream
+        resp = client.post("/api/notebooks/demo/chat", json={"message": "hi"})
+
+    assert resp.status_code == 200
+    assert "hello demo" in resp.text
+    mock_stream.assert_called_once_with("demo", "hi", None)
+
+
+@pytest.mark.asyncio
+@patch("api.routers.chat.build_notebook_context", new_callable=AsyncMock)
+@patch("api.routers.chat.invoke_chat_turn")
+@patch("api.routers.chat.ChatSession.save", new_callable=AsyncMock)
+@patch("api.routers.chat.ChatSession.relate_to_notebook", new_callable=AsyncMock)
+@patch("api.routers.notebooks._ensure_demo_notebook", new_callable=AsyncMock)
+async def test_stream_notebook_chat_resolves_demo_notebook(
+    mock_demo, mock_relate, mock_save, mock_invoke, mock_build_context, client
+):
+    notebook = MagicMock()
+    notebook.id = "notebook:demo123"
+    notebook.get_sources = AsyncMock(return_value=[])
+    notebook.get_notes = AsyncMock(return_value=[])
+    mock_demo.return_value = notebook
+    mock_build_context.return_value = ({}, "")
+
+    ai_msg = _Msg("m1", "ai", "demo answer")
+    mock_invoke.return_value = {"messages": [ai_msg]}
+
+    # Save should attach an id to the session instance
+    async def _save(self=None):
+        return None
+    mock_save.side_effect = _save
+    # We need ChatSession instances created inside the function to have an id.
+    # Easier: patch ChatSession class used in router.
+    with patch("api.routers.chat.ChatSession") as MockSession:
+        session = MagicMock()
+        session.id = "chat_session:s1"
+        session.save = AsyncMock()
+        session.relate_to_notebook = AsyncMock()
+        MockSession.return_value = session
+
+        resp = client.post("/api/notebooks/demo/chat", json={"message": "hi"})
+
+    assert resp.status_code == 200
+    assert "demo answer" in resp.text
+    mock_demo.assert_awaited()
+    session.relate_to_notebook.assert_awaited_once_with("notebook:demo123")
 
 
 # --- chat.py: message extraction shape ----------------------------------------

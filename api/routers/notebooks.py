@@ -439,8 +439,11 @@ async def add_source_to_notebook(notebook_id: str, source_id: str):
     """Add an existing source to a notebook (create the reference)."""
     try:
         # Verify the notebook and source exist (raises NotFoundError -> 404)
-        await Notebook.get(notebook_id)
+        requested_notebook_id = notebook_id
+        notebook = await _resolve_notebook(notebook_id)
         await Source.get(source_id)
+        if requested_notebook_id == "demo":
+            notebook_id = str(notebook.id)
 
         # Check if reference already exists (idempotency)
         existing_ref = await repo_query(
@@ -482,7 +485,10 @@ async def remove_source_from_notebook(notebook_id: str, source_id: str):
     """Remove a source from a notebook (delete the reference)."""
     try:
         # Verify the notebook exists (raises NotFoundError -> 404)
-        await Notebook.get(notebook_id)
+        requested_notebook_id = notebook_id
+        notebook = await _resolve_notebook(notebook_id)
+        if requested_notebook_id == "demo":
+            notebook_id = str(notebook.id)
 
         # Delete the reference record linking source to notebook
         await repo_query(
@@ -613,7 +619,7 @@ async def delete_notebook(
     to this notebook (not linked to any other notebooks).
     """
     try:
-        notebook = await Notebook.get(notebook_id)
+        notebook = await _resolve_notebook(notebook_id)
 
         result = await notebook.delete(
             delete_exclusive_sources=delete_exclusive_sources

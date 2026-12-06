@@ -886,12 +886,22 @@ async def create_source(
 
     try:
         # Verify all specified notebooks exist (backward compatibility support)
+        resolved_notebooks = []
         for notebook_id in source_data.notebooks or []:
-            notebook = await Notebook.get(notebook_id)
+            if notebook_id == "demo":
+                from api.routers.notebooks import _ensure_demo_notebook
+
+                notebook = await _ensure_demo_notebook()
+                notebook_id = str(notebook.id)
+            else:
+                notebook = await Notebook.get(notebook_id)
             if not notebook:
                 raise HTTPException(
                     status_code=404, detail=f"Notebook {notebook_id} not found"
                 )
+            resolved_notebooks.append(notebook_id)
+        if resolved_notebooks:
+            source_data.notebooks = resolved_notebooks
 
         # Handle file upload if provided
         if upload_file and source_data.type == "upload":
