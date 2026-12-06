@@ -154,7 +154,7 @@ export function ResearchChatMock() {
                         {mockAnswer.citations.map((c) => (
                           <span
                             key={c.marker}
-                            className="mx-0.5 inline-flex h-[16px] min-w-[16px] items-center justify-center rounded-[4px] border border-coral/40 bg-coral-tint px-1 align-baseline font-mono text-[10px] text-coral"
+                            className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] border border-coral/40 bg-coral-tint px-1 align-baseline font-mono text-[10px] text-coral"
                           >
                             {c.marker}
                           </span>
