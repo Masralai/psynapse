@@ -1,90 +1,57 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { label: "Docs", href: "/docs" },
-  { label: "Features", href: "/#features" },
-  { label: "Self-host", href: "/#self-host" },
-  { label: "GitHub", href: "https://github.com/masralai/psynapse" },
+const REPO_URL = "https://github.com/masralai/psynapse";
+
+const NAV_LINKS = [
+  { label: "Tour", hash: "tour" },
+  { label: "Privacy", hash: "privacy" },
+  { label: "Self-host", hash: "host" },
 ];
 
-/**
- * Floating glass nav pill, matched to the reference (page 1): ~72% of page
- * width, 56px tall, 20px radius, 1px hairline, sits 18px from the top.
- *
- * It never collides with content: the hero reserves top padding and sections
- * carry `scroll-mt` so anchors land below the pill.
- */
-export function NavPill() {
-  const [scrolled, setScrolled] = useState(false);
-  const pathname = usePathname();
+const LINK_CLASS =
+  "text-[14px] text-mute transition-colors duration-150 hover:text-paper";
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+export function NavPill() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const hashHref = (hash: string) => (onHome ? `#${hash}` : `/#${hash}`);
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-[18px]">
-      <div
-        className={cn(
-          "pointer-events-auto flex h-14 w-full max-w-[1036px] items-center gap-1 rounded-[12px] border px-2 backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_36px_rgba(0,0,0,0.30)]",
-          scrolled
-            ? "border-white/[0.12] bg-background/40"
-            : "border-white/[0.08] bg-background/20"
-        )}
+    <header className="fixed inset-x-0 top-0 z-40 bg-room/75 backdrop-blur-md">
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-[22px] sm:px-7"
       >
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[13px] font-medium text-foreground"
+          className="text-[19px] font-extrabold leading-none text-paper transition-colors duration-150 hover:text-impulse"
         >
-          <Image
-            src="/logo.png"
-            alt=""
-            width={20}
-            height={21}
-            aria-hidden="true"
-            className="h-5 w-auto"
-          />
-          PSYNAPSE
+          psynapse
         </Link>
 
-        <div className="mx-auto hidden items-center md:flex">
-          {LINKS.map((l) => {
-            const active =
-              l.href === "/docs"
-                ? pathname === "/docs" || pathname.startsWith("/docs/")
-                : false;
-            return (
-              <Link
-                key={l.label}
-                href={l.href}
-                className={cn(
-                  "rounded-full px-3 py-1.5 text-[13px] transition-colors hover:text-foreground",
-                  active ? "text-foreground" : "text-ash"
-                )}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
+        <div className="flex items-center gap-[22px]">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.label}
+              href={hashHref(link.hash)}
+              className={`${LINK_CLASS} hidden md:inline-block`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={LINK_CLASS}
+          >
+            GitHub
+          </a>
         </div>
-
-        <Link
-          href="/notebooks"
-          className="ml-auto mr-2 inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-mist px-3 text-[13px] font-medium text-iron transition-colors hover:bg-white md:ml-0"
-        >
-          Open app
-        </Link>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

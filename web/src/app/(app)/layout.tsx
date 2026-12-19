@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { AppSidebar } from "@/components/app/AppSidebar";
 
 export default function AppGroupLayout({
@@ -5,6 +6,8 @@ export default function AppGroupLayout({
 }: {
   children: React.ReactNode;
 }) {
+  notFound();
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <AppSidebar />

@@ -114,3 +114,45 @@ Notes/caveats:
 - “Add source” routes to `/sources` (no new ingestion flow).
 - Shared app sidebar/layout was left intact to avoid regressions on other routes.
 
+## Workspace gate (completed): temporarily disable `(app)` routes
+Changes:
+- Added env flag `NEXT_PUBLIC_APP_ENABLED` (default off) exposed via `web/src/lib/app-enabled.ts`.
+- `web/src/app/(app)/layout.tsx` redirects to `/` when the flag is off (covers `/notebooks`, `/notebook/[id]` incl. demo, `/search`, `/transformations`, `/settings`); app code kept intact.
+- Hid landing entry points into the app when gated: `NavPill.tsx` ("Open app"), `Hero.tsx` ("Open notebooks"), `Principles.tsx` ("Get started").
+
+Re-enable / gate removal: the env flag and `app-enabled.ts`/proxy redirect were removed. The `(app)` group layout now calls `notFound()` directly (one line to delete when the workspace launches), so `/notebooks`, `/notebook/[id]`, `/search`, `/settings`, and `/transformations` render the app's 404 screen.
+
+Validation:
+- `cd web && npx eslint "src/app/(app)/layout.tsx" src/components/landing/NavPill.tsx src/components/landing/Hero.tsx src/components/landing/Principles.tsx src/lib/app-enabled.ts` (pass)
+- `cd web && npx tsc --noEmit` — no errors in touched files; remaining errors are pre-existing unrelated files.
+
+## Marketing site redesign: "Reading Room, Square-Cut" (completed)
+Changes:
+- Rebuilt `/` (`web/src/app/page.tsx`) as a server-composed single-page site: slim square-cut nav with Cmd/Ctrl+K command palette, hero with install command, scripted source-graph demo, three-step bordered grid, interactive grounded-answers citation/passage panel, self-hosting deploy + architecture diagram, six-cell capabilities grid, open-source section, FAQ accordion, oversized serif footer.
+- New components in `web/src/components/site/` (`Frame`, `SiteMotion`, `HeroSection`, `SourceGraph`, `StepsSection`, `GroundedAnswers`, `SelfHosting`, `CapabilitiesGrid`, `OpenSourceSection`, `FaqSection`); rewrote shared `web/src/components/landing/NavPill.tsx` and `SiteFooter.tsx` (docs reuse these); removed obsolete landing components.
+- Motion: Lenis + GSAP ScrollTrigger stepped clip-path reveals, hero wipe stagger, SVG line draws, scripted source-graph phases, citation/passage hover+click linking, FAQ toggles; all honor `prefers-reduced-motion`.
+- Design tokens (`web/src/app/globals.css`): added Reading Room palette (`room`, `room-2`, `paper`, `impulse`, `cite`, `mute`, `hair`), enforced zero border radius globally (theme radius tokens set to 0 plus global `border-radius: 0 !important` override for legacy gated app/docs utilities), and allowed SVG/line-work motion keyframes.
+- Fonts (`web/src/app/layout.tsx`): Instrument Serif display + Inter Tight body + JetBrains Mono, via `next/font`.
+- Repo facts used: MIT license, `docker compose up -d` install command, `https://github.com/masralai/psynapse`, `/docs/self-hosting`. Visible `{{TODO: ...}}` placeholders remain for star count, contributor avatars, provider confirmation, and exact file types.
+
+Validation:
+- `cd web && npx tsc --noEmit` — no errors in touched files; remaining errors are pre-existing unrelated files.
+- `cd web && npx eslint src/app/page.tsx src/app/layout.tsx src/components/site src/components/landing` (pass)
+- Landing surface grep for `rounded`/`border-radius`/`<circle`/`rx=`/`clip-path: circle` (clean); em-dash/en-dash check (clean).
+- Live dev server smoke: `/` 200 with all sections rendered, `/docs` 200, `/notebooks` 307 to `/`.
+
+## Landing page redesign: "Synapse graph v2" (completed)
+Changes:
+- Rebuilt `/` from `web/redesign/Psynapse landing – C_ Synapse graph (v2).html`: full-bleed hero with animated canvas source graph, three-column facts strip, tabbed product tour (Collect/Ask/Reuse) with interactive strike-out sources and handwritten margin notes, data-flow privacy diagram, two-column self-host + rewrite of FAQ with native `<details>`, closing CTA, and simplified mono footer.
+- New components in `web/src/components/site/`: `Hero`, `HeroGraphCanvas`, `FactsStrip`, `TourSection`, `PrivacySection`, `HostSection`, `ClosingCta`; simplified `SiteMotion` to Lenis smooth scroll only. Rewrote shared `NavPill.tsx` (transparent/translucent fixed nav with Tour/Privacy/Self-host/GitHub) and `SiteFooter.tsx`; deleted the superseded Reading Room site components.
+- Tokens/styles (`web/src/app/globals.css`): switched marketing palette to deep indigo surfaces + amber accent (`room`, `room-2`, `room-3`, `raised`, `paper`, `copy`, `sub`, `impulse`, `impulse-fg`, `hair`, `hair-strong`, `flow`), added soft radius tokens and removed the global zero-radius override, amber focus/selection on `.site-root`, FAQ marker CSS, and smooth scroll.
+- Fonts (`web/src/app/layout.tsx`): added Bricolage Grotesque (400/600/700/800) as primary sans and Caveat (500/700) as `font-hand`; kept existing Inter Tight / Instrument Serif / JetBrains Mono for the gated app and docs.
+- Canvas graph honors `prefers-reduced-motion` (static frame, no RAF loop) and DPR/resize.
+
+Validation:
+- `cd web && npx eslint src/app/page.tsx src/app/layout.tsx src/components/site src/components/landing` (pass)
+- `cd web && npx tsc --noEmit` — no errors in touched files; remaining errors are pre-existing unrelated files (`SettingsPanel.tsx`, `endpoints.ts`, `CitationChip.test.tsx`).
+- `cd web && npm run build` — compiles successfully; fails at TypeScript step only on the same pre-existing unrelated errors.
+- `cd web && npm run test` — 8 tests pass; `CitationChip.test.tsx` still fails to collect due to missing `@testing-library/dom` (pre-existing).
+- Dev smoke against existing port-3000 server: `/` returns 200 with hero, tour, privacy, host, and closing sections rendered.
+

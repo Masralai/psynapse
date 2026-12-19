@@ -1,49 +1,29 @@
-"use client";
-import AnimatedContent from '../components/ui/AnimatedContent'
 import { NavPill } from "@/components/landing/NavPill";
-import { Hero } from "@/components/landing/Hero";
-import { ProductMockup } from "@/components/landing/ProductMockup";
-import { CommandPaletteDemo } from "@/components/landing/CommandPaletteDemo";
-import { CitationsDemo } from "@/components/landing/CitationsDemo";
-import { SourceCarousel } from "@/components/landing/SourceCarousel";
-import { ResearchChatMock } from "@/components/landing/ResearchChatMock";
-import { ScrollReveal } from "@/components/landing/ScrollReveal";
-import { Principles } from "@/components/landing/Principles";
-import { RunItYourWay } from "@/components/landing/RunItYourWay";
-import { DeveloperGrid } from "@/components/landing/DeveloperGrid";
-import { FinalCTA } from "@/components/landing/FinalCTA";
 import { SiteFooter } from "@/components/landing/SiteFooter";
-import { Grain } from "@/components/atmosphere/Grain";
-import { useSmoothScroll } from "@/lib/smooth-scroll";
+import { SiteMotion } from "@/components/site/SiteMotion";
+import { Hero } from "@/components/site/Hero";
+import { FactsStrip } from "@/components/site/FactsStrip";
+import { TourSection } from "@/components/site/TourSection";
+import { PrivacySection } from "@/components/site/PrivacySection";
+import { HostSection } from "@/components/site/HostSection";
+import { ClosingCta } from "@/components/site/ClosingCta";
 
 export default function LandingPage() {
-  useSmoothScroll(true);
-
   return (
-    <main id="main" className="relative">
-      <Grain />
+    <div className="site-root min-h-[100dvh] bg-room text-[16px] leading-[1.65] text-copy">
+      <SiteMotion />
       <NavPill />
-      <AnimatedContent
-        distance={100}
-        direction="vertical"
-        duration={0.8}
-        ease="power3.out"
-        blur={0.5}
-        stagger={0.08}
-        threshold={0.1}
-      >
-      <Hero mockup={<ProductMockup />} />
-      <CommandPaletteDemo />
-      <CitationsDemo />
-      <SourceCarousel />
-      <ResearchChatMock />
-      <ScrollReveal />
-      <Principles />
-      <RunItYourWay />
-      {/* <DeveloperGrid /> */}
-      <FinalCTA />
+      <main id="main">
+        <Hero />
+        <div className="mx-auto max-w-[1000px] px-6">
+          <FactsStrip />
+          <TourSection />
+          <PrivacySection />
+          <HostSection />
+          <ClosingCta />
+        </div>
+      </main>
       <SiteFooter />
-      </AnimatedContent>
-    </main>
+    </div>
   );
 }
